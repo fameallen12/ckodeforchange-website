@@ -1,0 +1,327 @@
+"use client";
+
+import { useState } from "react";
+import { Check } from "lucide-react";
+import { programs, site } from "@/lib/site";
+
+type Status = "idle" | "sending" | "sent" | "error";
+
+// Sends the form's fields to the CKODE inbox through FormSubmit.
+function useSubmit(subject: string) {
+  const [status, setStatus] = useState<Status>("idle");
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setStatus("sending");
+    try {
+      // Fields with several ticked boxes (same name) are joined into one line
+      const data: Record<string, string> = {};
+      new FormData(form).forEach((value, key) => {
+        const v = String(value);
+        data[key] = data[key] ? `${data[key]}, ${v}` : v;
+      });
+      const res = await fetch(site.formEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ...data, _subject: subject, _template: "table", _captcha: "false" }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  return { status, onSubmit };
+}
+
+const field =
+  "w-full rounded-xl border border-line bg-card px-4 py-3 text-[15px] text-ink placeholder:text-muted/70 outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
+const label = "mb-1.5 block text-sm font-medium text-ink";
+
+function SubmitButton({ status, children }: { status: Status; children: React.ReactNode }) {
+  return (
+    <button
+      type="submit"
+      disabled={status === "sending"}
+      className="w-full rounded-full bg-brand px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
+    >
+      {status === "sending" ? "Sending…" : children}
+    </button>
+  );
+}
+
+function ErrorNote() {
+  return (
+    <p className="text-sm text-red-700" role="alert">
+      Something went wrong sending your message. Please try again, or email us at{" "}
+      <a className="underline" href={`mailto:${site.email}`}>
+        {site.email}
+      </a>
+      .
+    </p>
+  );
+}
+
+function Success({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="rounded-2xl border border-brand/20 bg-brand-soft p-8 text-center" role="status">
+      <span className="mx-auto grid size-12 place-items-center rounded-full bg-brand text-white">
+        <Check size={24} />
+      </span>
+      <p className="mt-4 font-display text-2xl font-bold">{title}</p>
+      <p className="mt-2 text-muted">{body}</p>
+    </div>
+  );
+}
+
+export function ContactForm() {
+  const { status, onSubmit } = useSubmit("New message from the CKODE website");
+  if (status === "sent")
+    return <Success title="Message sent" body="Thanks for reaching out. We'll get back to you shortly." />;
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="c-name" className={label}>Name</label>
+          <input id="c-name" name="name" required autoComplete="name" className={field} />
+        </div>
+        <div>
+          <label htmlFor="c-email" className={label}>Email</label>
+          <input id="c-email" name="email" type="email" required autoComplete="email" className={field} />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="c-msg" className={label}>Message</label>
+        <textarea id="c-msg" name="message" rows={6} required className={field} />
+      </div>
+      {status === "error" && <ErrorNote />}
+      <SubmitButton status={status}>Send message</SubmitButton>
+    </form>
+  );
+}
+
+export function RegisterForm() {
+  const { status, onSubmit } = useSubmit("New program registration — CKODE website");
+  if (status === "sent")
+    return (
+      <Success
+        title="You're registered!"
+        body="Thank you for your interest. Our team will contact you with the next steps for your program."
+      />
+    );
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="r-name" className={label}>Full name</label>
+          <input id="r-name" name="name" required autoComplete="name" className={field} />
+        </div>
+        <div>
+          <label htmlFor="r-phone" className={label}>Phone / WhatsApp</label>
+          <input id="r-phone" name="phone" type="tel" required autoComplete="tel" className={field} />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="r-email" className={label}>
+          Email <span className="font-normal text-muted">(optional)</span>
+        </label>
+        <input id="r-email" name="email" type="email" autoComplete="email" className={field} />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="r-age" className={label}>Age group</label>
+          <select id="r-age" name="age_group" required defaultValue="" className={field}>
+            <option value="" disabled>Select…</option>
+            <option>Under 12</option>
+            <option>12–17</option>
+            <option>18–24</option>
+            <option>25 and above</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="r-town" className={label}>Town / community</label>
+          <input id="r-town" name="location" required className={field} />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="r-program" className={label}>Program</label>
+        <select id="r-program" name="program" required defaultValue="" className={field}>
+          <option value="" disabled>Choose a program…</option>
+          {programs.map((p) => (
+            <option key={p.id}>{p.title}</option>
+          ))}
+          <option>Not sure yet — help me choose</option>
+        </select>
+      </div>
+      <div>
+        <label htmlFor="r-format" className={label}>Preferred format</label>
+        <select id="r-format" name="format" defaultValue="Either" className={field}>
+          <option>In person</option>
+          <option>Online</option>
+          <option>Either</option>
+        </select>
+      </div>
+      <div>
+        <label htmlFor="r-notes" className={label}>
+          Anything else we should know? <span className="font-normal text-muted">(optional)</span>
+        </label>
+        <textarea id="r-notes" name="notes" rows={3} className={field} />
+      </div>
+      {status === "error" && <ErrorNote />}
+      <SubmitButton status={status}>Register</SubmitButton>
+    </form>
+  );
+}
+
+export function NewsletterForm() {
+  const { status, onSubmit } = useSubmit("New newsletter subscriber — CKODE website");
+  if (status === "sent")
+    return <p className="font-medium text-sun" role="status">You're subscribed. Thanks for joining us!</p>;
+
+  return (
+    <form onSubmit={onSubmit} className="flex w-full max-w-md flex-col gap-3 sm:flex-row">
+      <label htmlFor="n-email" className="sr-only">Email address</label>
+      <input
+        id="n-email"
+        name="email"
+        type="email"
+        required
+        placeholder="Your email address"
+        className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/10 px-5 py-3 text-white placeholder:text-white/50 outline-none focus:border-sun"
+      />
+      <button
+        type="submit"
+        disabled={status === "sending"}
+        className="rounded-full bg-sun px-6 py-3 font-semibold text-night transition-colors hover:bg-[#e8952a] disabled:opacity-60"
+      >
+        {status === "sending" ? "Subscribing…" : "Subscribe"}
+      </button>
+      {status === "error" && <p className="text-sm text-red-300">Couldn't subscribe — please try again.</p>}
+    </form>
+  );
+}
+
+export function MentorForm() {
+  const { status, onSubmit } = useSubmit("New mentor application — CKODE website");
+  if (status === "sent")
+    return (
+      <Success
+        title="Application received!"
+        body="Thank you for offering your time and skills. Our team will review your application and get in touch about next steps."
+      />
+    );
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-6">
+      <fieldset className="space-y-4">
+        <legend className="mb-3 font-display text-lg font-bold">About you</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="m-name" className={label}>Full name</label>
+            <input id="m-name" name="name" required autoComplete="name" className={field} />
+          </div>
+          <div>
+            <label htmlFor="m-email" className={label}>Email</label>
+            <input id="m-email" name="email" type="email" required autoComplete="email" className={field} />
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="m-phone" className={label}>Phone / WhatsApp</label>
+            <input id="m-phone" name="phone" type="tel" required autoComplete="tel" className={field} />
+          </div>
+          <div>
+            <label htmlFor="m-location" className={label}>City / town</label>
+            <input id="m-location" name="location" required className={field} />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="m-role" className={label}>What do you do now?</label>
+          <input
+            id="m-role"
+            name="current_role"
+            required
+            placeholder="e.g. Software developer at …, final-year CS student, graphic designer"
+            className={field}
+          />
+        </div>
+        <div>
+          <label htmlFor="m-links" className={label}>
+            LinkedIn, GitHub or portfolio <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input id="m-links" name="links" type="url" placeholder="https://" className={field} />
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-4">
+        <legend className="mb-3 font-display text-lg font-bold">How you'd like to help</legend>
+        <div>
+          <p className={label}>Which areas could you mentor in? Tick all that apply.</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {[...programs.map((p) => p.title), "Career guidance", "Something else"].map((t) => (
+              <label
+                key={t}
+                className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-[15px] transition has-[:checked]:border-brand has-[:checked]:bg-brand-soft"
+              >
+                <input type="checkbox" name="areas" value={t} className="size-4 accent-[#087095]" />
+                {t}
+              </label>
+            ))}
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="m-exp" className={label}>Experience in this area</label>
+            <select id="m-exp" name="experience" required defaultValue="" className={field}>
+              <option value="" disabled>Select…</option>
+              <option>Still studying it</option>
+              <option>Less than 2 years</option>
+              <option>2–5 years</option>
+              <option>More than 5 years</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="m-time" className={label}>Time you can give</label>
+            <select id="m-time" name="availability" required defaultValue="" className={field}>
+              <option value="" disabled>Select…</option>
+              <option>1–2 hours a week</option>
+              <option>3–5 hours a week</option>
+              <option>More than 5 hours a week</option>
+              <option>Occasional workshops only</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label htmlFor="m-format" className={label}>How would you mentor?</label>
+          <select id="m-format" name="format" defaultValue="Either" className={field}>
+            <option>Online</option>
+            <option>In person</option>
+            <option>Either</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-4">
+        <legend className="mb-3 font-display text-lg font-bold">A little more</legend>
+        <div>
+          <label htmlFor="m-why" className={label}>Why do you want to mentor with CKODE?</label>
+          <textarea id="m-why" name="motivation" rows={4} required className={field} />
+        </div>
+        <div>
+          <label htmlFor="m-heard" className={label}>
+            How did you hear about us? <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input id="m-heard" name="heard_from" className={field} />
+        </div>
+      </fieldset>
+
+      {status === "error" && <ErrorNote />}
+      <SubmitButton status={status}>Submit application</SubmitButton>
+    </form>
+  );
+}
