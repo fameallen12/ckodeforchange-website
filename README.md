@@ -51,8 +51,8 @@ newest posts also appear on the home page.
 
 ## Dark mode
 
-The moon/sun button in the header switches themes. The site follows the visitor's device setting
-until they choose one, and remembers their choice. All theme colours are in `app/globals.css`.
+The moon/sun button in the header switches themes. The site opens in light mode by default and
+remembers a visitor's choice if they switch to dark. All theme colours are in `app/globals.css`.
 
 ## Forms
 
