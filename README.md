@@ -17,7 +17,7 @@ The page reloads automatically when you save a file.
 
 | What | File |
 | --- | --- |
-| All text: programs, team, FAQ, stats, social links, email | `lib/site.ts` |
+| All text: programs, FAQ, stats, values, mission, social links, email | `lib/site.ts` |
 | Home page layout | `app/page.tsx` |
 | Other pages | `app/about`, `app/programs`, `app/faq`, `app/contact`, `app/register` |
 | Navigation and footer | `components/Header.tsx`, `components/Footer.tsx` |
@@ -37,6 +37,8 @@ Go to **/admin** on the site (e.g. `https://your-site.vercel.app/admin`) and sig
 - **Videos:** paste a YouTube link (the video can be *Unlisted* on YouTube) and a title. Videos appear in the
   player near the top of the home page, in the order you set; use the arrows to reorder, **Hide** to take one
   off the home page without deleting it.
+- **Team:** add, rename, reorder, hide or remove team members and change their photos. The team appears on the
+  About page.
 - **Submissions:** see every registration, mentor application, message and newsletter sign-up.
   Open one to see the details, reply by email or WhatsApp, archive it, or export a list to a spreadsheet.
 
@@ -75,8 +77,11 @@ To add another admin later: add a user as above, then run this in the SQL Editor
 insert into public.admins (email) values ('new.person@example.com');
 ```
 
-**Already set up the database before videos were added?** Run `supabase/02_videos.sql` once in the
-SQL Editor (paste → Run). It adds the videos table and your first video.
+**Already set up the database earlier?** Run these once each in the SQL Editor (paste → Run), if you
+haven't yet. They're safe to run again.
+
+- `supabase/02_videos.sql`: adds the home page videos and your first video
+- `supabase/03_team.sql`: makes the team editable and copies in the current six members
 
 **3. Connect the website to Supabase**
 

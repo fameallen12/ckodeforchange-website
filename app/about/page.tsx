@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { ButtonLink, Container, Eyebrow, PageHero } from "@/components/ui";
-import { about, team, values } from "@/lib/site";
+import { about, values } from "@/lib/site";
+import { getTeam } from "@/lib/team";
 
 export const metadata: Metadata = { title: "About us" };
 
-export default function About() {
+// Check for team changes at most once a minute (the dashboard also refreshes this page instantly)
+export const revalidate = 60;
+
+export default async function About() {
+  const team = await getTeam();
+
   return (
     <>
       <PageHero
@@ -66,25 +71,38 @@ export default function About() {
         <Container>
           <Eyebrow>Our team</Eyebrow>
           <h2 className="mt-3 text-4xl font-bold">The people behind CKODE</h2>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {team.map((m) => (
-              <figure key={m.name} className="overflow-hidden rounded-3xl bg-card">
-                <div className="relative aspect-[4/4] bg-brand-soft">
-                  <Image
-                    src={m.photo}
-                    alt={m.name}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover object-top"
-                  />
-                </div>
-                <figcaption className="p-6">
-                  <p className="font-display text-xl font-bold">{m.name}</p>
-                  <p className="mt-1 text-[15px] text-link">{m.role}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+          {team.length > 0 && (
+            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {team.map((m) => (
+                <figure key={m.id} className="overflow-hidden rounded-3xl bg-card">
+                  <div className="relative aspect-square bg-brand-soft">
+                    {m.photo_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={m.photo_url}
+                        alt={m.name}
+                        loading="lazy"
+                        className="absolute inset-0 size-full object-cover object-top"
+                      />
+                    ) : (
+                      <span className="absolute inset-0 grid place-items-center font-display text-6xl font-bold text-link/40">
+                        {m.name
+                          .split(/\s+/)
+                          .map((w) => w[0])
+                          .slice(0, 2)
+                          .join("")
+                          .toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <figcaption className="p-6">
+                    <p className="font-display text-xl font-bold">{m.name}</p>
+                    {m.role && <p className="mt-1 text-[15px] text-link">{m.role}</p>}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
           <div className="mt-16 flex flex-col items-start gap-5 rounded-3xl bg-sun-soft p-8 md:flex-row md:items-center md:justify-between md:p-10">
             <div>
               <h3 className="text-2xl font-bold">Want to join the team as a mentor?</h3>

@@ -6,7 +6,7 @@ import { NewsletterForm } from "@/components/Forms";
 import { PostCard } from "@/components/Blog";
 import VideoShowcase from "@/components/VideoShowcase";
 import CountUp from "@/components/CountUp";
-import { about, pillars, programs, socials, stats, team, values } from "@/lib/site";
+import { about, pillars, programs, socials, stats, values } from "@/lib/site";
 import { getPublishedPosts } from "@/lib/blog";
 import { getPublishedVideos } from "@/lib/videos";
 
@@ -190,41 +190,7 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* ── 7. Team ────────────────────────────────────────────────── */}
-      <section className="py-20 md:py-28">
-        <Container>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <Eyebrow>Our team</Eyebrow>
-              <h2 className="mt-3 text-4xl font-bold">The people behind CKODE</h2>
-            </div>
-            <Link href="/about" className="group inline-flex items-center gap-2 font-semibold text-link">
-              More about us <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-          <div className="mt-12 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-6">
-            {team.map((m) => (
-              <figure key={m.name}>
-                <div className="relative aspect-square overflow-hidden rounded-3xl bg-brand-soft">
-                  <Image
-                    src={m.photo}
-                    alt={m.name}
-                    fill
-                    sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw"
-                    className="object-cover object-top"
-                  />
-                </div>
-                <figcaption className="mt-3">
-                  <p className="font-display font-bold leading-snug">{m.name}</p>
-                  <p className="text-sm text-link">{m.role}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* ── 8. Latest projects (only once there are posts) ─────────── */}
+      {/* ── 7. Latest projects (only once there are posts) ─────────── */}
       {latest.length > 0 && (
         <section className="border-t border-line py-20 md:py-28">
           <Container>
@@ -246,7 +212,7 @@ export default async function Home() {
         </section>
       )}
 
-      {/* ── 9. Get involved ────────────────────────────────────────── */}
+      {/* ── 8. Get involved ────────────────────────────────────────── */}
       <section id="get-involved" className="scroll-mt-16 border-t border-line bg-card py-20 md:py-28">
         <Container>
           <div className="text-center">
@@ -302,7 +268,7 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* ── 10. Community + newsletter ──────────────────────────────── */}
+      {/* ── 9. Community + newsletter ──────────────────────────────── */}
       <section className="py-20 md:py-28">
         <Container>
           <div className="relative overflow-hidden rounded-[2rem] bg-night px-7 py-14 text-white md:px-14 md:py-16">

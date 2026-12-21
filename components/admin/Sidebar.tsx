@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clapperboard, ExternalLink, FileText, Images, Inbox, LayoutDashboard, LogOut } from "lucide-react";
+import { Clapperboard, ExternalLink, FileText, Images, Inbox, LayoutDashboard, LogOut, Users } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { signOut } from "@/app/admin/actions";
 
@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/posts", label: "Blog posts", icon: FileText },
   { href: "/admin/gallery", label: "Gallery", icon: Images },
   { href: "/admin/videos", label: "Videos", icon: Clapperboard },
+  { href: "/admin/team", label: "Team", icon: Users },
   { href: "/admin/submissions", label: "Submissions", icon: Inbox },
 ];
 

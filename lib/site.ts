@@ -177,6 +177,7 @@ export const values = [
   { title: "Accountability", body: "Transparency in what we do, and responsible stewardship of every resource." },
 ];
 
+// The team is managed in the dashboard (Team). This list is only used until the database is set up.
 export const team = [
   { name: "Acheampong Phanuel", role: "Co-founder", photo: "/team/acheampong-phanuel.webp" },
   { name: "Prince Larbi", role: "Robotics Team Lead", photo: "/team/prince-larbi.webp" },

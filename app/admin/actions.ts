@@ -207,3 +207,76 @@ export async function deleteVideo(id: string) {
   revalidatePath("/");
   revalidatePath("/admin", "layout");
 }
+
+// ── Team members ────────────────────────────────────────────────────────
+
+export type TeamFields = { name: string; role: string; photo_url: string | null; photo_path: string | null };
+
+function refreshTeam() {
+  revalidatePath("/about");
+  revalidatePath("/admin", "layout");
+}
+
+export async function addTeamMember(fields: TeamFields) {
+  const { supabase } = await requireAdmin();
+  if (!fields.name.trim()) throw new Error("Please add a name.");
+  const { data: last } = await supabase
+    .from("team_members")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { error } = await supabase.from("team_members").insert({
+    ...fields,
+    name: fields.name.trim(),
+    role: fields.role.trim(),
+    sort_order: (last?.sort_order ?? -1) + 1,
+  });
+  if (error) throw new Error(error.message);
+  refreshTeam();
+}
+
+export async function updateTeamMember(id: string, fields: Partial<TeamFields> & { published?: boolean }) {
+  const { supabase } = await requireAdmin();
+  if (fields.name !== undefined && !fields.name.trim()) throw new Error("Name can't be empty.");
+
+  // When the photo is replaced, remove the old uploaded file from storage
+  let oldPath: string | null = null;
+  if (fields.photo_url !== undefined) {
+    const { data } = await supabase.from("team_members").select("photo_path").eq("id", id).maybeSingle();
+    oldPath = data?.photo_path ?? null;
+  }
+  const { error } = await supabase.from("team_members").update(fields).eq("id", id);
+  if (error) throw new Error(error.message);
+  if (oldPath && oldPath !== fields.photo_path) await supabase.storage.from(MEDIA_BUCKET).remove([oldPath]);
+  refreshTeam();
+}
+
+export async function moveTeamMember(id: string, direction: "up" | "down") {
+  const { supabase } = await requireAdmin();
+  const { data } = await supabase
+    .from("team_members")
+    .select("id, sort_order")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  const list = data ?? [];
+  const i = list.findIndex((m) => m.id === id);
+  const j = direction === "up" ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  await Promise.all(
+    list.map((m, index) =>
+      m.sort_order === index ? null : supabase.from("team_members").update({ sort_order: index }).eq("id", m.id),
+    ),
+  );
+  refreshTeam();
+}
+
+export async function deleteTeamMember(id: string) {
+  const { supabase } = await requireAdmin();
+  const { data } = await supabase.from("team_members").select("photo_path").eq("id", id).maybeSingle();
+  const { error } = await supabase.from("team_members").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  if (data?.photo_path) await supabase.storage.from(MEDIA_BUCKET).remove([data.photo_path]);
+  refreshTeam();
+}

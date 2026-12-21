@@ -24,8 +24,8 @@ async function shrink(file: File, maxSize = 1920): Promise<Blob> {
   }
 }
 
-export async function uploadImage(file: File, folder: "gallery" | "covers") {
-  const blob = await shrink(file);
+export async function uploadImage(file: File, folder: "gallery" | "covers" | "team") {
+  const blob = await shrink(file, folder === "team" ? 800 : 1920);
   const ext = blob.type === "image/webp" ? "webp" : (file.name.split(".").pop() || "jpg").toLowerCase();
   const path = `${folder}/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
   const supabase = getBrowserClient();
