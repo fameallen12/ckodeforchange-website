@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { ButtonLink, Container, PageHero } from "@/components/ui";
 import { PostCard } from "@/components/Blog";
-import { getAllPosts, type ProjectStatus } from "@/lib/blog";
+import { getPublishedPosts, type ProjectStatus } from "@/lib/blog";
 
 export const metadata: Metadata = { title: "Blog" };
+
+export const revalidate = 60;
 
 const groups: { status: ProjectStatus; title: string; intro: string }[] = [
   { status: "ongoing", title: "Happening now", intro: "Projects we're running at the moment." },
@@ -11,8 +13,8 @@ const groups: { status: ProjectStatus; title: string; intro: string }[] = [
   { status: "completed", title: "Completed projects", intro: "What we've done so far, and what came of it." },
 ];
 
-export default function Blog() {
-  const posts = getAllPosts();
+export default async function Blog() {
+  const posts = await getPublishedPosts();
 
   return (
     <>
@@ -51,7 +53,7 @@ export default function Blog() {
                 </div>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {list.map((p) => (
-                    <PostCard key={p.slug} post={p} />
+                    <PostCard key={p.id} post={p} />
                   ))}
                 </div>
               </div>

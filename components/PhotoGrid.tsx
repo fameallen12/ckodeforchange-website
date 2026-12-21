@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { Photo } from "@/content/gallery";
+import type { Photo } from "@/lib/blog";
 
 // Masonry-style photo grid. Clicking a photo opens it full screen; use arrow keys or swipe buttons to move.
 export default function PhotoGrid({ photos }: { photos: Photo[] }) {
@@ -36,27 +36,22 @@ export default function PhotoGrid({ photos }: { photos: Photo[] }) {
     <>
       <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
         {photos.map((p, i) => (
-          <figure key={p.src + i} className="break-inside-avoid">
+          <figure key={p.id} className="break-inside-avoid">
             <button
               type="button"
               onClick={() => setIndex(i)}
               className="group block w-full overflow-hidden rounded-2xl bg-brand-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40"
-              aria-label={`Open photo: ${p.alt}`}
+              aria-label={`Open photo: ${p.alt || p.caption || "photo"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={p.src}
-                alt={p.alt}
+                src={p.url}
+                alt={p.alt || p.caption || "Photo from a CKODE project"}
                 loading="lazy"
                 className="w-full transition-transform duration-500 group-hover:scale-[1.03]"
               />
             </button>
-            {(p.caption || p.draft) && (
-              <figcaption className="mt-2 px-1 text-sm text-muted">
-                {p.draft && <span className="mr-1.5 font-semibold">[Draft]</span>}
-                {p.caption}
-              </figcaption>
-            )}
+            {p.caption && <figcaption className="mt-2 px-1 text-sm text-muted">{p.caption}</figcaption>}
           </figure>
         ))}
       </div>
@@ -80,8 +75,8 @@ export default function PhotoGrid({ photos }: { photos: Photo[] }) {
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 md:px-20">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={current.src}
-              alt={current.alt}
+              src={current.url}
+              alt={current.alt || current.caption || "Photo from a CKODE project"}
               className="max-h-full max-w-full rounded-lg object-contain"
               onClick={(e) => e.stopPropagation()}
             />

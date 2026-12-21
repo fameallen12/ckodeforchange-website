@@ -98,7 +98,7 @@ details[open] .faq-icon {
   transform: rotate(45deg);
 }
 
-/* Blog post body text (the Markdown written in content/blog) */
+/* Blog post body text (written in the admin dashboard) */
 .post-body {
   font-size: 1.125rem;
   line-height: 1.8;

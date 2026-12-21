@@ -1,56 +1,82 @@
-import fs from "node:fs";
-import path from "node:path";
-import matter from "gray-matter";
 import { marked } from "marked";
+import { getPublicClient } from "@/lib/supabase/public";
 
 export type ProjectStatus = "completed" | "ongoing" | "upcoming";
 
 export type Post = {
+  id: string;
   slug: string;
   title: string;
-  date: string; // YYYY-MM-DD
-  status: ProjectStatus;
   summary: string;
-  location?: string;
-  cover?: string;
-  draft: boolean;
-  html: string;
+  body: string;
+  status: ProjectStatus;
+  date: string; // YYYY-MM-DD
+  location: string | null;
+  cover_url: string | null;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
 };
 
-const BLOG_DIR = path.join(process.cwd(), "content", "blog");
+export type Photo = {
+  id: string;
+  url: string;
+  path: string | null;
+  alt: string;
+  caption: string | null;
+  post_id: string | null;
+  created_at: string;
+};
 
-// Drafts show up while you run `npm run dev`, but never on the live site.
-const showDrafts = process.env.NODE_ENV === "development";
+// ── Public reads (only published posts are visible to visitors) ─────────
 
-function readPost(file: string): Post {
-  const raw = fs.readFileSync(path.join(BLOG_DIR, file), "utf8");
-  const { data, content } = matter(raw);
-  const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date ?? "");
-  return {
-    slug: file.replace(/\.md$/, ""),
-    title: String(data.title ?? "Untitled"),
-    date,
-    status: (["completed", "ongoing", "upcoming"].includes(data.status) ? data.status : "completed") as ProjectStatus,
-    summary: String(data.summary ?? ""),
-    location: data.location ? String(data.location) : undefined,
-    cover: data.cover ? String(data.cover) : undefined,
-    draft: data.draft === true,
-    html: marked.parse(content, { async: false }) as string,
-  };
+export async function getPublishedPosts(limit?: number): Promise<Post[]> {
+  const supabase = getPublicClient();
+  if (!supabase) return [];
+  let query = supabase.from("posts").select("*").eq("published", true).order("date", { ascending: false });
+  if (limit) query = query.limit(limit);
+  const { data, error } = await query;
+  if (error) {
+    console.error("Could not load posts:", error.message);
+    return [];
+  }
+  return data as Post[];
 }
 
-export function getAllPosts(): Post[] {
-  if (!fs.existsSync(BLOG_DIR)) return [];
-  return fs
-    .readdirSync(BLOG_DIR)
-    .filter((f) => f.endsWith(".md"))
-    .map(readPost)
-    .filter((p) => showDrafts || !p.draft)
-    .sort((a, b) => b.date.localeCompare(a.date));
+export async function getPublishedPost(slug: string): Promise<Post | null> {
+  const supabase = getPublicClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("posts")
+    .select("*")
+    .eq("slug", slug)
+    .eq("published", true)
+    .maybeSingle();
+  if (error) console.error("Could not load post:", error.message);
+  return (data as Post | null) ?? null;
 }
 
-export function getPost(slug: string): Post | undefined {
-  return getAllPosts().find((p) => p.slug === slug);
+export async function getPhotos(postId?: string): Promise<Photo[]> {
+  const supabase = getPublicClient();
+  if (!supabase) return [];
+  let query = supabase
+    .from("photos")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: true }); // tie-breaker: photos uploaded together keep a stable order
+  if (postId) query = query.eq("post_id", postId);
+  const { data, error } = await query;
+  if (error) {
+    console.error("Could not load photos:", error.message);
+    return [];
+  }
+  return data as Photo[];
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────────
+
+export function renderMarkdown(md: string) {
+  return marked.parse(md, { async: false }) as string;
 }
 
 export const statusLabel: Record<ProjectStatus, string> = {
@@ -60,7 +86,17 @@ export const statusLabel: Record<ProjectStatus, string> = {
 };
 
 export function formatDate(date: string) {
-  const d = new Date(date + "T00:00:00");
+  const d = new Date(date.slice(0, 10) + "T00:00:00");
   if (Number.isNaN(d.getTime())) return date;
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
+
+export function slugify(text: string) {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
 }

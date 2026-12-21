@@ -3,27 +3,29 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ButtonLink, Container } from "@/components/ui";
-import { DraftBadge, PostMeta, StatusBadge } from "@/components/Blog";
+import { PostMeta, StatusBadge } from "@/components/Blog";
 import PhotoGrid from "@/components/PhotoGrid";
-import { getAllPosts, getPost } from "@/lib/blog";
-import { gallery } from "@/content/gallery";
+import { getPhotos, getPublishedPost, getPublishedPosts, renderMarkdown } from "@/lib/blog";
 
-export function generateStaticParams() {
-  return getAllPosts().map((p) => ({ slug: p.slug }));
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const posts = await getPublishedPosts();
+  return posts.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPublishedPost(slug);
   return post ? { title: post.title, description: post.summary } : {};
 }
 
 export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPublishedPost(slug);
   if (!post) notFound();
 
-  const photos = gallery.filter((p) => p.project === post.slug);
+  const photos = await getPhotos(post.id);
 
   return (
     <article className="pb-20">
@@ -33,7 +35,6 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         </Link>
         <div className="mt-8 flex flex-wrap gap-2">
           <StatusBadge status={post.status} />
-          {post.draft && <DraftBadge />}
         </div>
         <h1 className="mt-5 text-4xl font-bold leading-[1.08] md:text-5xl">{post.title}</h1>
         {post.summary && <p className="mt-5 text-xl leading-relaxed text-muted">{post.summary}</p>}
@@ -42,17 +43,17 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         </div>
       </Container>
 
-      {post.cover && (
+      {post.cover_url && (
         <Container className="mt-10 max-w-5xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.cover} alt="" className="max-h-[560px] w-full rounded-[2rem] object-cover" />
+          <img src={post.cover_url} alt="" className="max-h-[560px] w-full rounded-[2rem] object-cover" />
         </Container>
       )}
 
       <Container className="mt-12 max-w-3xl">
         <div
           className="post-body"
-          dangerouslySetInnerHTML={{ __html: post.html }}
+          dangerouslySetInnerHTML={{ __html: renderMarkdown(post.body) }}
         />
       </Container>
 

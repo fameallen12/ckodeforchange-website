@@ -5,10 +5,12 @@ import { ButtonLink, Container, Eyebrow, ProgramIcon } from "@/components/ui";
 import { NewsletterForm } from "@/components/Forms";
 import { pillars, programs, socials, stats } from "@/lib/site";
 import { PostCard } from "@/components/Blog";
-import { getAllPosts } from "@/lib/blog";
+import { getPublishedPosts } from "@/lib/blog";
 
-export default function Home() {
-  const latest = getAllPosts().slice(0, 3);
+export const revalidate = 60;
+
+export default async function Home() {
+  const latest = await getPublishedPosts(3);
 
   return (
     <>
@@ -188,7 +190,7 @@ export default function Home() {
             </div>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {latest.map((p) => (
-                <PostCard key={p.slug} post={p} />
+                <PostCard key={p.id} post={p} />
               ))}
             </div>
           </Container>

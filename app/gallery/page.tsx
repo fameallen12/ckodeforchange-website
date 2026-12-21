@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { ButtonLink, Container, PageHero } from "@/components/ui";
 import PhotoGrid from "@/components/PhotoGrid";
-import { gallery } from "@/content/gallery";
+import { getPhotos } from "@/lib/blog";
 
 export const metadata: Metadata = { title: "Gallery" };
 
-export default function Gallery() {
+// Re-check the database for new photos at most once a minute (the dashboard also refreshes it instantly).
+export const revalidate = 60;
+
+export default async function Gallery() {
+  const gallery = await getPhotos();
+
   return (
     <>
       <PageHero

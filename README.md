@@ -23,44 +23,85 @@ The page reloads automatically when you save a file.
 | Navigation and footer | `components/Header.tsx`, `components/Footer.tsx` |
 | Colours and fonts | `app/globals.css` |
 | Images | `public/` (team photos in `public/team/`) |
-| Blog posts | `content/blog/` (one `.md` file per post) |
-| Gallery photos | `content/gallery.ts` + image files in `public/gallery/` |
+| Blog posts, gallery photos, form submissions | The admin dashboard at `/admin` (see below) |
+| Database setup | `supabase/setup.sql` |
 
-## Adding a blog post
+## Admin dashboard
 
-1. Copy `content/blog/example-project.md` and rename it, e.g. `kpando-coding-camp.md`.
-   The file name becomes the address: `/blog/kpando-coding-camp`.
-2. Fill in the settings at the top: `title`, `date`, `status` (`completed`, `ongoing` or `upcoming`),
-   `location`, `summary` and an optional `cover` photo.
-3. Write the story below the `---` line. Blank lines separate paragraphs, `## ` starts a heading,
-   `**bold**` makes bold text.
-4. Remove the `draft: true` line to publish it. Drafts only show while you run `npm run dev`.
+Go to **/admin** on the site (e.g. `https://your-site.vercel.app/admin`) and sign in. From there you can:
 
-The blog page groups posts into **Happening now**, **Coming up** and **Completed**, and the three
-newest posts also appear on the home page.
+- **Blog posts:** write, edit, publish or hide posts about past, ongoing and upcoming projects.
+  Posts stay as drafts until you press **Publish**.
+- **Gallery:** upload photos (big phone photos are shrunk automatically), add captions, and link
+  photos to a blog post so they also show at the bottom of that post.
+- **Submissions:** see every registration, mentor application, message and newsletter sign-up.
+  Open one to see the details, reply by email or WhatsApp, archive it, or export a list to a spreadsheet.
 
-## Adding gallery photos
+Changes appear on the live site straight away.
 
-1. Put the photo in `public/gallery/`. Use a JPG under about 500 KB; resize big phone photos first.
-2. Add an entry at the top of the list in `content/gallery.ts`:
-   ```ts
-   { src: "/gallery/kpando-class-1.jpg", alt: "Students at their first coding class", caption: "Kpando, March 2026", project: "kpando-coding-camp" },
-   ```
-   `project` is optional. Set it to a blog post's file name to also show the photo at the bottom of that post.
-3. Delete the two example entries (marked `draft: true`) once you have real photos.
+Form entries are saved in the dashboard **and** still emailed to `ckodeforchange@gmail.com` (through
+FormSubmit). If one of the two fails, the other still gets through.
+
+### One-time setup (about 15 minutes)
+
+The dashboard stores everything in **Supabase** (free plan is plenty).
+
+**1. Create the Supabase project**
+
+1. Sign up at [supabase.com](https://supabase.com) and click **New project**. Pick a region close to
+   Ghana (e.g. *West EU (Ireland)* or *Central EU (Frankfurt)*) and save the database password somewhere safe.
+2. Open `supabase/setup.sql` from this folder. On the line marked ★, put the email address(es) of the
+   people who should be admins.
+3. In Supabase go to **SQL Editor → New query**, paste the whole file and click **Run**.
+   You should see "Success. No rows returned".
+
+**2. Create admin logins**
+
+1. In Supabase go to **Authentication → Users → Add user → Create new user**.
+2. Enter the admin's email (one you listed in step 1.2) and a strong password, and tick
+   **Auto Confirm User**.
+3. Repeat for each admin.
+
+Then, so strangers can't create accounts: **Authentication → Sign In / Providers → turn off
+"Allow new users to sign up"**. (Even if someone did sign up, they couldn't do anything: only emails on
+the admin list can use the dashboard.)
+
+To add another admin later: add a user as above, then run this in the SQL Editor:
+
+```sql
+insert into public.admins (email) values ('new.person@example.com');
+```
+
+**3. Connect the website to Supabase**
+
+In Supabase go to **Project Settings → API Keys** (or **Connect**) and copy:
+
+- the **Project URL** (looks like `https://abcd1234.supabase.co`)
+- the **Publishable key** (starts with `sb_publishable_`; older projects call it the **anon public** key)
+
+*On your computer:* copy `.env.example` to a new file called `.env.local` in this folder, paste the two
+values in, then restart `npm run dev`.
+
+*On Vercel:* open the project → **Settings → Environment Variables** and add the same two:
+
+| Name | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | your Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | your Publishable key |
+
+Then go to **Deployments**, open the menu (⋯) on the latest one and click **Redeploy**.
+
+These two values are safe to be public: the security rules in `setup.sql` decide what anyone can read
+or change. **Never** put the `service_role` / secret key in the website.
+
+Until these are set, the site still works: the blog and gallery show "coming soon" and forms are only emailed.
 
 ## Dark mode
 
 The moon/sun button in the header switches themes. The site opens in light mode by default and
 remembers a visitor's choice if they switch to dark. All theme colours are in `app/globals.css`.
 
-## Forms
-
-The contact, register and newsletter forms send entries to `ckodeforchange@gmail.com` through FormSubmit.
-The very first submission sends an activation email to that inbox. Open it and click **Activate** once.
-
 ## Deploy on Vercel
 
-Push this folder to GitHub, then on Vercel: **Add New → Project → import the repo**.
-Vercel detects Next.js automatically; no settings needed. If the repo also contains the old HTML site,
-set **Root Directory** to `ckode-next`.
+Push to GitHub and Vercel redeploys automatically. For a first deploy: **Add New → Project →
+import the repo**. Vercel detects Next.js automatically. Remember the two environment variables above.

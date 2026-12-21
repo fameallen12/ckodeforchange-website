@@ -3,33 +3,55 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { programs, site } from "@/lib/site";
+import { getBrowserClient } from "@/lib/supabase/browser";
+import { supabaseConfigured } from "@/lib/supabase/env";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
-// Sends the form's fields to the CKODE inbox through FormSubmit.
-function useSubmit(subject: string) {
+export type SubmissionType = "registration" | "mentor" | "contact" | "newsletter";
+
+// Saves each form entry to the admin dashboard (Supabase) and emails it to the
+// CKODE inbox (FormSubmit) at the same time. It counts as sent if either works.
+function useSubmit(type: SubmissionType, subject: string) {
   const [status, setStatus] = useState<Status>("idle");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     setStatus("sending");
-    try {
-      // Fields with several ticked boxes (same name) are joined into one line
-      const data: Record<string, string> = {};
-      new FormData(form).forEach((value, key) => {
-        const v = String(value);
-        data[key] = data[key] ? `${data[key]}, ${v}` : v;
-      });
+
+    // Fields with several ticked boxes (same name) are joined into one line
+    const data: Record<string, string> = {};
+    new FormData(form).forEach((value, key) => {
+      const v = String(value).trim();
+      data[key] = data[key] ? `${data[key]}, ${v}` : v;
+    });
+
+    const saveToDashboard = async () => {
+      if (!supabaseConfigured) throw new Error("Supabase not configured");
+      const { name, email, phone, ...rest } = data;
+      const { error } = await getBrowserClient()
+        .from("submissions")
+        .insert({ type, name: name || null, email: email || null, phone: phone || null, data: rest });
+      if (error) throw error;
+    };
+
+    const sendEmail = async () => {
       const res = await fetch(site.formEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ ...data, _subject: subject, _template: "table", _captcha: "false" }),
       });
       if (!res.ok) throw new Error(String(res.status));
+    };
+
+    const results = await Promise.allSettled([saveToDashboard(), sendEmail()]);
+    results.forEach((r) => r.status === "rejected" && console.warn("Form delivery issue:", r.reason));
+
+    if (results.some((r) => r.status === "fulfilled")) {
       form.reset();
       setStatus("sent");
-    } catch {
+    } else {
       setStatus("error");
     }
   }
@@ -78,7 +100,7 @@ function Success({ title, body }: { title: string; body: string }) {
 }
 
 export function ContactForm() {
-  const { status, onSubmit } = useSubmit("New message from the CKODE website");
+  const { status, onSubmit } = useSubmit("contact", "New message from the CKODE website");
   if (status === "sent")
     return <Success title="Message sent" body="Thanks for reaching out. We'll get back to you shortly." />;
 
@@ -105,7 +127,7 @@ export function ContactForm() {
 }
 
 export function RegisterForm() {
-  const { status, onSubmit } = useSubmit("New program registration — CKODE website");
+  const { status, onSubmit } = useSubmit("registration", "New program registration — CKODE website");
   if (status === "sent")
     return (
       <Success
@@ -179,7 +201,7 @@ export function RegisterForm() {
 }
 
 export function NewsletterForm() {
-  const { status, onSubmit } = useSubmit("New newsletter subscriber — CKODE website");
+  const { status, onSubmit } = useSubmit("newsletter", "New newsletter subscriber — CKODE website");
   if (status === "sent")
     return <p className="font-medium text-sun" role="status">You're subscribed. Thanks for joining us!</p>;
 
@@ -207,7 +229,7 @@ export function NewsletterForm() {
 }
 
 export function MentorForm() {
-  const { status, onSubmit } = useSubmit("New mentor application — CKODE website");
+  const { status, onSubmit } = useSubmit("mentor", "New mentor application — CKODE website");
   if (status === "sent")
     return (
       <Success
