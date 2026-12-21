@@ -241,3 +241,15 @@ export const mentorSteps = [
   { title: "Get matched", body: "We pair you with a program and learners that fit your skills and time." },
   { title: "Start mentoring", body: "Join the mentor community and begin making an impact." },
 ];
+
+// Who we are — used on both the home page and the About page
+export const about = {
+  mission:
+    "To provide comprehensive technology education, essential resources and a supportive community to the youth of Ghana, especially those in rural areas, so they gain the skills and opportunities to excel in a tech-driven world and unlock their full potential.",
+  vision:
+    "An Africa where every young person, regardless of background, has the knowledge, resources and opportunities to harness technology as a force for positive change.",
+  whatWeDo: [
+    "We train children and young people in rural Ghana in IT literacy, graphic design, coding, software development, robotics and more. Training follows structured curricula and is delivered both in person in communities and through online tutoring.",
+    "Our bigger goal is for every learner to leave with skills that let them create their own jobs or become ready for the job market. With the right skills and the right mindset, a promising career in technology is within reach.",
+  ],
+};

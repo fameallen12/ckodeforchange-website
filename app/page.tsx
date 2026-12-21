@@ -1,79 +1,150 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, GraduationCap, Handshake, HeartHandshake } from "lucide-react";
 import { ButtonLink, Container, Eyebrow, ProgramIcon } from "@/components/ui";
 import { NewsletterForm } from "@/components/Forms";
-import { pillars, programs, socials, stats } from "@/lib/site";
 import { PostCard } from "@/components/Blog";
+import VideoShowcase from "@/components/VideoShowcase";
+import CountUp from "@/components/CountUp";
+import { about, pillars, programs, socials, stats, team, values } from "@/lib/site";
 import { getPublishedPosts } from "@/lib/blog";
+import { getPublishedVideos } from "@/lib/videos";
 
+// Check for new posts and videos at most once a minute (the dashboard also refreshes this page instantly)
 export const revalidate = 60;
 
 export default async function Home() {
-  const latest = await getPublishedPosts(3);
+  const [latest, videos] = await Promise.all([getPublishedPosts(3), getPublishedVideos()]);
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <Container className="grid items-center gap-12 py-16 md:grid-cols-[1.1fr_1fr] md:py-24">
-          <div>
-            <Eyebrow>Tech education · Ghana</Eyebrow>
-            <h1 className="mt-5 text-5xl font-bold leading-[1.02] md:text-7xl">
-              Everybody must be <span className="mark">tech literate.</span>
-            </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
-              We equip young people across Ghana, especially in rural communities, with the tech skills to create
-              their own opportunities, from their first time on a computer to building software and robots.
-            </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink href="/register">Register for a program</ButtonLink>
-              <ButtonLink href="/programs" variant="ghost">
-                Explore programs
+      {/* ── 1. Hero: who we are in one line, then our videos ──────── */}
+      <section className="pt-16 md:pt-24">
+        <Container className="text-center">
+          <Eyebrow>CKODE FOR CHANGE · Ghana</Eyebrow>
+          <h1 className="mx-auto mt-5 max-w-4xl text-5xl font-bold leading-[1.02] md:text-7xl">
+            Everybody must be <span className="mark">tech literate.</span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+            We equip young people across Ghana, especially in rural communities, with the tech skills to create their
+            own opportunities, from their first time on a computer to building software and robots.
+          </p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <ButtonLink href="#about">Our story</ButtonLink>
+            {videos.length > 0 ? (
+              <ButtonLink href="#videos" variant="ghost">
+                Watch our videos
               </ButtonLink>
-            </div>
+            ) : (
+              <ButtonLink href="#get-involved" variant="ghost">
+                Get involved
+              </ButtonLink>
+            )}
           </div>
+        </Container>
 
-          <div className="relative">
-            <div className="absolute -right-10 -top-10 size-64 rounded-full bg-sun/25 blur-3xl" aria-hidden />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-night shadow-2xl shadow-brand/20 md:aspect-[5/6]">
+        <Container id="videos" className="mt-14 max-w-5xl scroll-mt-20 pb-16 md:mt-16 md:pb-20">
+          {videos.length > 0 ? (
+            <VideoShowcase videos={videos.map(({ id, youtube_id, title }) => ({ id, youtube_id, title }))} />
+          ) : (
+            <div className="relative aspect-video overflow-hidden rounded-[2rem] bg-night shadow-2xl shadow-brand/20">
               <Image
                 src="/img/desk.webp"
                 alt="A learner working at a desk with three computer screens"
                 fill
                 priority
-                sizes="(min-width: 768px) 45vw, 100vw"
-                className="object-cover object-[50%_40%]"
+                sizes="(min-width: 1024px) 64rem, 100vw"
+                className="object-cover"
               />
             </div>
-            <div className="absolute -bottom-6 left-4 rounded-2xl bg-card p-5 shadow-xl md:-left-8">
-              <p className="font-display text-4xl font-bold text-link">40+</p>
-              <p className="text-sm text-muted">mentors guiding learners</p>
-            </div>
-          </div>
+          )}
         </Container>
       </section>
 
-      {/* Stats */}
-      <section className="mt-6 border-y border-line bg-card">
+      {/* ── 2. Impact numbers ──────────────────────────────────────── */}
+      <section className="border-y border-line bg-card">
         <Container className="grid grid-cols-2 divide-line md:grid-cols-4 md:divide-x">
           {stats.map((s) => (
             <div key={s.label} className="px-2 py-8 text-center md:py-10">
-              <p className="font-display text-4xl font-bold text-ink md:text-5xl">{s.value}</p>
+              <p className="font-display text-4xl font-bold text-ink md:text-5xl">
+                <CountUp value={s.value} />
+              </p>
               <p className="mt-1 text-sm text-muted">{s.label}</p>
             </div>
           ))}
         </Container>
       </section>
 
-      {/* Programs */}
+      {/* ── 3. Who we are ──────────────────────────────────────────── */}
+      <section id="about" className="scroll-mt-16 py-20 md:py-28">
+        <Container>
+          <div className="grid items-center gap-12 md:grid-cols-[1.1fr_1fr]">
+            <div>
+              <Eyebrow>Who we are</Eyebrow>
+              <h2 className="mt-3 text-4xl font-bold md:text-5xl">
+                Driving change through <span className="mark">technology education</span>
+              </h2>
+              <div className="mt-6 space-y-5 text-lg leading-relaxed text-muted">
+                {about.whatWeDo.map((p) => (
+                  <p key={p.slice(0, 20)}>{p}</p>
+                ))}
+              </div>
+            </div>
+            <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-night">
+              <Image
+                src="/img/laptop.webp"
+                alt="A laptop glowing in purple and blue light"
+                fill
+                sizes="(min-width: 768px) 45vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="mt-14 grid gap-6 md:grid-cols-2">
+            <div className="rounded-3xl border border-line bg-card p-8 md:p-10">
+              <Eyebrow>Our mission</Eyebrow>
+              <p className="mt-4 text-lg leading-relaxed">{about.mission}</p>
+            </div>
+            <div className="rounded-3xl bg-brand p-8 text-white md:p-10">
+              <Eyebrow light>Our vision</Eyebrow>
+              <p className="mt-4 text-lg leading-relaxed">{about.vision}</p>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* ── 4. How we work ─────────────────────────────────────────── */}
+      <section className="bg-brand-dark py-20 text-white md:py-28">
+        <Container className="grid gap-14 lg:grid-cols-[1fr_1.3fr]">
+          <div>
+            <Eyebrow light>Our goals for every learner</Eyebrow>
+            <h2 className="mt-3 text-4xl font-bold md:text-5xl">Continuous learning, real growth</h2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-white/75">
+              In a fast-changing world, the ability to keep learning is what moves people forward, personally and
+              professionally. We make that journey possible wherever you start from.
+            </p>
+          </div>
+          <div className="grid gap-px overflow-hidden rounded-3xl bg-white/10 sm:grid-cols-2">
+            {pillars.map((p, i) => (
+              <div key={p.title} className="bg-brand-dark p-7">
+                <p className="font-display text-sm font-bold text-sun">0{i + 1}</p>
+                <h3 className="mt-3 text-xl font-bold">{p.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/70">{p.body}</p>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* ── 5. What we teach ───────────────────────────────────────── */}
       <section className="py-20 md:py-28">
         <Container>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <Eyebrow>What you can learn</Eyebrow>
+              <Eyebrow>What we teach</Eyebrow>
               <h2 className="mt-3 max-w-xl text-4xl font-bold md:text-5xl">
-                Find what you <span className="mark">love</span>
+                Skills for a <span className="mark">tech-driven</span> world
               </h2>
             </div>
             <Link href="/programs" className="group inline-flex items-center gap-2 font-semibold text-link">
@@ -102,90 +173,68 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* Why */}
-      <section className="bg-brand-dark py-20 text-white md:py-28">
-        <Container className="grid gap-14 lg:grid-cols-[1fr_1.3fr]">
-          <div>
-            <Eyebrow light>Why learn with us</Eyebrow>
-            <h2 className="mt-3 text-4xl font-bold md:text-5xl">Continuous learning, real growth</h2>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-white/75">
-              In a fast-changing world, the ability to keep learning is what moves people forward, personally and
-              professionally. We make that journey possible wherever you start from.
-            </p>
-            <div className="mt-9">
-              <ButtonLink href="/about" variant="sun">
-                Our mission
-              </ButtonLink>
-            </div>
-          </div>
-          <div className="grid gap-px overflow-hidden rounded-3xl bg-white/10 sm:grid-cols-2">
-            {pillars.map((p, i) => (
-              <div key={p.title} className="bg-brand-dark p-7">
-                <p className="font-display text-sm font-bold text-sun">0{i + 1}</p>
-                <h3 className="mt-3 text-xl font-bold">{p.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-white/70">{p.body}</p>
+      {/* ── 6. Values ──────────────────────────────────────────────── */}
+      <section className="border-y border-line bg-card py-20 md:py-24">
+        <Container>
+          <Eyebrow>Our values</Eyebrow>
+          <h2 className="mt-3 text-4xl font-bold">What guides us</h2>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            {values.map((v) => (
+              <div key={v.title} className="rounded-3xl border border-line p-6">
+                <span className="block h-1.5 w-8 rounded-full bg-sun" />
+                <h3 className="mt-5 text-lg font-bold">{v.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted">{v.body}</p>
               </div>
             ))}
           </div>
         </Container>
       </section>
 
-      {/* Mission band */}
+      {/* ── 7. Team ────────────────────────────────────────────────── */}
       <section className="py-20 md:py-28">
-        <Container className="grid items-center gap-12 md:grid-cols-2">
-          <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem]">
-            <Image
-              src="/img/laptop.webp"
-              alt="A laptop glowing in purple and blue light"
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-          <div>
-            <Eyebrow>Our vision</Eyebrow>
-            <blockquote className="mt-4 font-display text-3xl font-semibold leading-snug md:text-4xl">
-              An Africa where every young person, whatever their background, can use technology as a force for
-              positive change.
-            </blockquote>
-            <p className="mt-6 text-lg leading-relaxed text-muted">
-              We teach in rural communities and online, with structured curricula and mentors who care, so that
-              learners can create their own jobs or step confidently into the job market.
-            </p>
-          </div>
-        </Container>
-      </section>
-
-      {/* Mentor call-out */}
-      <section className="pb-20 md:pb-28">
         <Container>
-          <div className="grid items-center gap-8 rounded-[2rem] bg-sun-soft p-8 md:grid-cols-[1.4fr_1fr] md:p-12">
+          <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <Eyebrow>Mentors wanted</Eyebrow>
-              <h2 className="mt-3 text-3xl font-bold md:text-4xl">Know tech? Help someone get started.</h2>
-              <p className="mt-4 max-w-lg text-muted">
-                Give a few hours a week to guide young learners in coding, design, robotics or computer basics,
-                online or in person.
-              </p>
+              <Eyebrow>Our team</Eyebrow>
+              <h2 className="mt-3 text-4xl font-bold">The people behind CKODE</h2>
             </div>
-            <div className="md:justify-self-end">
-              <ButtonLink href="/mentor">Become a mentor</ButtonLink>
-            </div>
+            <Link href="/about" className="group inline-flex items-center gap-2 font-semibold text-link">
+              More about us <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+          <div className="mt-12 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-6">
+            {team.map((m) => (
+              <figure key={m.name}>
+                <div className="relative aspect-square overflow-hidden rounded-3xl bg-brand-soft">
+                  <Image
+                    src={m.photo}
+                    alt={m.name}
+                    fill
+                    sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <figcaption className="mt-3">
+                  <p className="font-display font-bold leading-snug">{m.name}</p>
+                  <p className="text-sm text-link">{m.role}</p>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </Container>
       </section>
 
-      {/* Latest from the blog (only shows once there are posts) */}
+      {/* ── 8. Latest projects (only once there are posts) ─────────── */}
       {latest.length > 0 && (
-        <section className="border-t border-line pb-20 pt-20 md:pb-28 md:pt-28">
+        <section className="border-t border-line py-20 md:py-28">
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
-                <Eyebrow>From the blog</Eyebrow>
-                <h2 className="mt-3 text-4xl font-bold md:text-5xl">Our latest projects</h2>
+                <Eyebrow>Our work</Eyebrow>
+                <h2 className="mt-3 text-4xl font-bold md:text-5xl">Latest projects</h2>
               </div>
               <Link href="/blog" className="group inline-flex items-center gap-2 font-semibold text-link">
-                All posts <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+                All projects <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -197,8 +246,64 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Community + newsletter */}
-      <section className="pb-20 md:pb-28">
+      {/* ── 9. Get involved ────────────────────────────────────────── */}
+      <section id="get-involved" className="scroll-mt-16 border-t border-line bg-card py-20 md:py-28">
+        <Container>
+          <div className="text-center">
+            <Eyebrow>Get involved</Eyebrow>
+            <h2 className="mt-3 text-4xl font-bold md:text-5xl">Be part of the journey</h2>
+            <p className="mx-auto mt-4 max-w-xl text-lg text-muted">
+              Whether you want to learn, teach or support our work, there&apos;s a place for you.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {[
+              {
+                icon: GraduationCap,
+                title: "Learn with us",
+                body: "Sign up for computer literacy, design, coding, web, software or robotics classes, in person or online.",
+                href: "/register",
+                cta: "Register for a program",
+              },
+              {
+                icon: HeartHandshake,
+                title: "Become a mentor",
+                body: "Give a few hours a week to guide young learners and share the skills you already have.",
+                href: "/mentor",
+                cta: "Apply to mentor",
+              },
+              {
+                icon: Handshake,
+                title: "Partner with us",
+                body: "Schools, organisations and sponsors: help us reach more communities and more young people.",
+                href: "/contact",
+                cta: "Get in touch",
+              },
+            ].map(({ icon: Icon, title, body, href, cta }, i) => (
+              <div
+                key={title}
+                className={`flex flex-col rounded-3xl p-8 ${i === 0 ? "bg-brand text-white" : "border border-line bg-sand"}`}
+              >
+                <span
+                  className={`grid size-12 place-items-center rounded-2xl ${i === 0 ? "bg-white/15 text-white" : "bg-brand-soft text-link"}`}
+                >
+                  <Icon size={24} strokeWidth={1.8} />
+                </span>
+                <h3 className="mt-6 text-2xl font-bold">{title}</h3>
+                <p className={`mt-2 flex-1 leading-relaxed ${i === 0 ? "text-white/80" : "text-muted"}`}>{body}</p>
+                <div className="mt-7">
+                  <ButtonLink href={href} variant={i === 0 ? "sun" : "primary"}>
+                    {cta}
+                  </ButtonLink>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* ── 10. Community + newsletter ──────────────────────────────── */}
+      <section className="py-20 md:py-28">
         <Container>
           <div className="relative overflow-hidden rounded-[2rem] bg-night px-7 py-14 text-white md:px-14 md:py-16">
             <div className="absolute -right-16 -top-16 size-72 rounded-full bg-brand/40 blur-3xl" aria-hidden />

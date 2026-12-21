@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ButtonLink, Container, Eyebrow, PageHero } from "@/components/ui";
-import { team, values } from "@/lib/site";
+import { about, team, values } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About us" };
 
@@ -22,18 +22,11 @@ export default function About() {
         <Container className="grid gap-6 md:grid-cols-2">
           <div className="rounded-3xl bg-card p-8 md:p-10">
             <Eyebrow>Mission</Eyebrow>
-            <p className="mt-4 text-lg leading-relaxed">
-              To provide comprehensive technology education, essential resources and a supportive community to the
-              youth of Ghana, especially those in rural areas, so they gain the skills and opportunities to excel in a
-              tech-driven world and unlock their full potential.
-            </p>
+            <p className="mt-4 text-lg leading-relaxed">{about.mission}</p>
           </div>
           <div className="rounded-3xl bg-brand p-8 text-white md:p-10">
             <Eyebrow light>Vision</Eyebrow>
-            <p className="mt-4 text-lg leading-relaxed">
-              An Africa where every young person, regardless of background, has the knowledge, resources and
-              opportunities to harness technology as a force for positive change.
-            </p>
+            <p className="mt-4 text-lg leading-relaxed">{about.vision}</p>
           </div>
         </Container>
       </section>
@@ -42,16 +35,9 @@ export default function About() {
         <Container className="grid gap-10 md:grid-cols-[1fr_1.5fr]">
           <h2 className="text-4xl font-bold">What we do</h2>
           <div className="space-y-5 text-lg leading-relaxed text-muted">
-            <p>
-              We train children and young people in rural Ghana in IT literacy, graphic design, coding, software
-              development, robotics and more. Training follows structured curricula and is delivered both in person in
-              communities and through online tutoring.
-            </p>
-            <p>
-              Our bigger goal is for every learner to leave with skills that let them create their own jobs or
-              become ready for the job market. With the right skills and the right mindset, a promising career in
-              technology is within reach.
-            </p>
+            {about.whatWeDo.map((p) => (
+              <p key={p.slice(0, 20)}>{p}</p>
+            ))}
             <p>
               We invite you to be part of this journey. Together, we can build a brighter future for the next
               generation.

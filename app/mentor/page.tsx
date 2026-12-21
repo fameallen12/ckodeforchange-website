@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { Container, Eyebrow } from "@/components/ui";
 import { MentorForm } from "@/components/Forms";
+import CountUp from "@/components/CountUp";
 import { mentorBenefits, mentorRoles, mentorSteps } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -33,7 +34,9 @@ export default function Mentor() {
             </a>
           </div>
           <div className="rounded-3xl bg-brand p-8 text-white">
-            <p className="font-display text-6xl font-bold">40+</p>
+            <p className="font-display text-6xl font-bold">
+              <CountUp value="40+" />
+            </p>
             <p className="mt-2 text-white/80">mentors already guiding learners with us</p>
           </div>
         </Container>

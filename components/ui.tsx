@@ -2,8 +2,21 @@ import Link from "next/link";
 import { ArrowRight, Blocks, Bot, Code2, Cpu, Monitor, Palette } from "lucide-react";
 import type { Program } from "@/lib/site";
 
-export function Container({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`mx-auto max-w-6xl px-5 ${className}`}>{children}</div>;
+export function Container({
+  children,
+  className = "",
+  id,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  id?: string;
+}) {
+  return (
+    // Default width is max-w-6xl, unless the page passes its own max-w-… class
+    <div id={id} className={`mx-auto px-5 ${/(^|\s)max-w-/.test(className) ? "" : "max-w-6xl"} ${className}`}>
+      {children}
+    </div>
+  );
 }
 
 export function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {

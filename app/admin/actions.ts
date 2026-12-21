@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/admin";
 import { slugify, type ProjectStatus } from "@/lib/blog";
 import { MEDIA_BUCKET } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
+import { parseYouTubeId } from "@/lib/youtube";
 
 // Refresh the public pages so changes show up immediately.
 function refreshSite(slug?: string) {
@@ -138,4 +139,71 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/admin/login");
+}
+
+// ── Home page videos ────────────────────────────────────────────────────
+
+export type VideoState = { error?: string; added?: number };
+
+export async function addVideo(_prev: VideoState, formData: FormData): Promise<VideoState> {
+  const { supabase } = await requireAdmin();
+  const youtubeId = parseYouTubeId(String(formData.get("url") ?? ""));
+  const title = String(formData.get("title") ?? "").trim();
+  if (!youtubeId) return { error: "That doesn't look like a YouTube link. Copy it from the Share button on YouTube." };
+  if (!title) return { error: "Please add a title." };
+
+  // New videos go to the end of the slideshow
+  const { data: last } = await supabase
+    .from("videos")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { error } = await supabase
+    .from("videos")
+    .insert({ youtube_id: youtubeId, title, sort_order: (last?.sort_order ?? -1) + 1 });
+  if (error) return { error: error.message };
+
+  revalidatePath("/");
+  revalidatePath("/admin", "layout");
+  return { added: Date.now() };
+}
+
+export async function updateVideo(id: string, fields: { title?: string; published?: boolean }) {
+  const { supabase } = await requireAdmin();
+  if (fields.title !== undefined && !fields.title.trim()) throw new Error("Title can't be empty");
+  const { error } = await supabase.from("videos").update(fields).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+  revalidatePath("/admin", "layout");
+}
+
+export async function moveVideo(id: string, direction: "up" | "down") {
+  const { supabase } = await requireAdmin();
+  const { data } = await supabase
+    .from("videos")
+    .select("id, sort_order")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  const list = data ?? [];
+  const i = list.findIndex((v) => v.id === id);
+  const j = direction === "up" ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  // Renumber everything so the order is always clean (0, 1, 2…)
+  await Promise.all(
+    list.map((v, index) =>
+      v.sort_order === index ? null : supabase.from("videos").update({ sort_order: index }).eq("id", v.id),
+    ),
+  );
+  revalidatePath("/");
+  revalidatePath("/admin", "layout");
+}
+
+export async function deleteVideo(id: string) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("videos").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+  revalidatePath("/admin", "layout");
 }

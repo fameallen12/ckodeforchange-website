@@ -34,6 +34,9 @@ Go to **/admin** on the site (e.g. `https://your-site.vercel.app/admin`) and sig
   Posts stay as drafts until you press **Publish**.
 - **Gallery:** upload photos (big phone photos are shrunk automatically), add captions, and link
   photos to a blog post so they also show at the bottom of that post.
+- **Videos:** paste a YouTube link (the video can be *Unlisted* on YouTube) and a title. Videos appear in the
+  player near the top of the home page, in the order you set; use the arrows to reorder, **Hide** to take one
+  off the home page without deleting it.
 - **Submissions:** see every registration, mentor application, message and newsletter sign-up.
   Open one to see the details, reply by email or WhatsApp, archive it, or export a list to a spreadsheet.
 
@@ -71,6 +74,9 @@ To add another admin later: add a user as above, then run this in the SQL Editor
 ```sql
 insert into public.admins (email) values ('new.person@example.com');
 ```
+
+**Already set up the database before videos were added?** Run `supabase/02_videos.sql` once in the
+SQL Editor (paste → Run). It adds the videos table and your first video.
 
 **3. Connect the website to Supabase**
 
