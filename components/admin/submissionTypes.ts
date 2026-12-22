@@ -1,15 +1,5 @@
 // Labels for each kind of form submission and its extra fields.
 export const submissionTypes = {
-  registration: {
-    label: "Registrations",
-    fields: {
-      age_group: "Age group",
-      location: "Town / community",
-      program: "Program",
-      format: "Preferred format",
-      notes: "Notes",
-    },
-  },
   mentor: {
     label: "Mentor applications",
     fields: {
@@ -31,6 +21,16 @@ export const submissionTypes = {
   newsletter: {
     label: "Newsletter",
     fields: {},
+  },
+  registration: {
+    label: "Old registrations",
+    fields: {
+      age_group: "Age group",
+      location: "Town / community",
+      program: "Program",
+      format: "Preferred format",
+      notes: "Notes",
+    },
   },
 } as const;
 

@@ -27,7 +27,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
           {nav.map((item) => (
             <Link
               key={item.href}
@@ -41,14 +41,14 @@ export default function Header() {
           ))}
           <ThemeToggle className="ml-2" />
           <Link
-            href="/register"
-            className="ml-2 rounded-full bg-brand px-5 py-2 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark"
+            href="/courses"
+            className="ml-2 whitespace-nowrap rounded-full bg-brand px-5 py-2 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark"
           >
-            Register
+            Apply for a course
           </Link>
         </nav>
 
-        <div className="-mr-2 flex items-center gap-1 md:hidden">
+        <div className="-mr-2 flex items-center gap-1 lg:hidden">
         <ThemeToggle />
         <button
           type="button"
@@ -63,7 +63,7 @@ export default function Header() {
       </div>
 
       {open && (
-        <nav className="border-t border-line bg-sand px-5 pb-6 pt-2 md:hidden" aria-label="Mobile">
+        <nav className="border-t border-line bg-sand px-5 pb-6 pt-2 lg:hidden" aria-label="Mobile">
           {nav.map((item) => (
             <Link
               key={item.href}
@@ -76,10 +76,10 @@ export default function Header() {
             </Link>
           ))}
           <Link
-            href="/register"
+            href="/courses"
             className="mt-3 block rounded-full bg-brand px-5 py-3 text-center font-semibold text-white"
           >
-            Register
+            Apply for a course
           </Link>
         </nav>
       )}

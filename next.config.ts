@@ -12,9 +12,11 @@ const nextConfig: NextConfig = {
       { source: "/faq.html", destination: "/faq", permanent: true },
       { source: "/contacts.html", destination: "/contact", permanent: true },
       { source: "/contacts", destination: "/contact", permanent: true },
-      { source: "/signup.html", destination: "/register", permanent: true },
-      { source: "/login.html", destination: "/register", permanent: true },
-      { source: "/forgotten-password.html", destination: "/register", permanent: true },
+      { source: "/signup.html", destination: "/courses", permanent: true },
+      { source: "/login.html", destination: "/courses", permanent: true },
+      { source: "/forgotten-password.html", destination: "/courses", permanent: true },
+      // General registration was replaced by applying for a specific course
+      { source: "/register", destination: "/courses", permanent: false },
     ];
   },
   turbopack: {

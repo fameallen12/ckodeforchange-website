@@ -3,20 +3,30 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clapperboard, ExternalLink, FileText, Images, Inbox, LayoutDashboard, LogOut, Users } from "lucide-react";
+import { BellRing, Clapperboard, ExternalLink, FileText, GraduationCap, Images, Inbox, LayoutDashboard, LogOut, Users } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { signOut } from "@/app/admin/actions";
 
 const links = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/courses", label: "Courses", icon: GraduationCap },
   { href: "/admin/posts", label: "Blog posts", icon: FileText },
   { href: "/admin/gallery", label: "Gallery", icon: Images },
   { href: "/admin/videos", label: "Videos", icon: Clapperboard },
   { href: "/admin/team", label: "Team", icon: Users },
   { href: "/admin/submissions", label: "Submissions", icon: Inbox },
+  { href: "/admin/sms-alerts", label: "SMS alerts list", icon: BellRing },
 ];
 
-export default function Sidebar({ email, newCount }: { email: string; newCount: number }) {
+export default function Sidebar({
+  email,
+  newCount,
+  pendingApplications,
+}: {
+  email: string;
+  newCount: number;
+  pendingApplications: number;
+}) {
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
 
@@ -58,6 +68,9 @@ export default function Sidebar({ email, newCount }: { email: string; newCount: 
               {label}
               {href === "/admin/submissions" && newCount > 0 && (
                 <span className="ml-auto rounded-full bg-sun px-2 py-0.5 text-xs font-bold text-night">{newCount}</span>
+              )}
+              {href === "/admin/courses" && pendingApplications > 0 && (
+                <span className="ml-auto rounded-full bg-sun px-2 py-0.5 text-xs font-bold text-night">{pendingApplications}</span>
               )}
             </Link>
           ))}

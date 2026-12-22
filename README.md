@@ -19,17 +19,25 @@ The page reloads automatically when you save a file.
 | --- | --- |
 | All text: programs, FAQ, stats, values, mission, social links, email | `lib/site.ts` |
 | Home page layout | `app/page.tsx` |
-| Other pages | `app/about`, `app/programs`, `app/faq`, `app/contact`, `app/register` |
+| Other pages | `app/about`, `app/courses`, `app/programs`, `app/faq`, `app/contact`, `app/mentor` |
 | Navigation and footer | `components/Header.tsx`, `components/Footer.tsx` |
 | Colours and fonts | `app/globals.css` |
 | Images | `public/` (team photos in `public/team/`) |
-| Blog posts, gallery photos, form submissions | The admin dashboard at `/admin` (see below) |
+| Courses, blog posts, gallery photos, form submissions | The admin dashboard at `/admin` (see below) |
 | Database setup | `supabase/setup.sql` |
 
 ## Admin dashboard
 
 Go to **/admin** on the site (e.g. `https://your-site.vercel.app/admin`) and sign in. From there you can:
 
+- **Courses:** post a course or workshop (dates, town, places, deadline, who it's for), then review
+  applications. Each applicant says **why they want to take the course**; you **Accept**, put them on the
+  **Waitlist** or **Decline**, and they get a message by SMS and/or WhatsApp (applicants tick whether they use
+  WhatsApp). The exact venue (or online link) stays private and is only sent to accepted learners. You can also message a whole group (e.g. a reminder to everyone
+  accepted), export applicants to a spreadsheet, and text the **SMS alerts list** when a new course opens.
+  A course stays a draft until you press **Open for applications**; applications stop automatically after
+  the deadline.
+- **SMS alerts list:** people who left their number on the Courses page to hear about new courses.
 - **Blog posts:** write, edit, publish or hide posts about past, ongoing and upcoming projects.
   Posts stay as drafts until you press **Publish**.
 - **Gallery:** upload photos (big phone photos are shrunk automatically), add captions, and link
@@ -39,7 +47,8 @@ Go to **/admin** on the site (e.g. `https://your-site.vercel.app/admin`) and sig
   off the home page without deleting it.
 - **Team:** add, rename, reorder, hide or remove team members and change their photos. The team appears on the
   About page.
-- **Submissions:** see every registration, mentor application, message and newsletter sign-up.
+- **Submissions:** see every mentor application, message and newsletter sign-up (and registrations from
+  the old general form).
   Open one to see the details, reply by email or WhatsApp, archive it, or export a list to a spreadsheet.
 
 Changes appear on the live site straight away.
@@ -106,6 +115,48 @@ These two values are safe to be public: the security rules in `setup.sql` decide
 or change. **Never** put the `service_role` / secret key in the website.
 
 Until these are set, the site still works: the blog and gallery show "coming soon" and forms are only emailed.
+
+### Courses update (if your database was set up before courses existed)
+
+In Supabase → **SQL Editor**, run `supabase/04_courses.sql` once, then `supabase/05_whatsapp.sql` (paste
+each, then **Run**). New projects get both automatically from `setup.sql`.
+
+### SMS (optional, switch on when ready)
+
+The site sends texts through [Arkesel](https://arkesel.com), a Ghanaian SMS service. SMS and WhatsApp
+(below) are separate: set up either, both, or neither. With neither, everything still works except the
+messages: decisions are saved and you can call or WhatsApp people yourself from the dashboard.
+
+1. Create an Arkesel account, buy SMS credit, and register a **sender ID** (e.g. `CKODE`). Sender IDs
+   need approval, which can take a few days.
+2. Copy your **API key** from the Arkesel dashboard.
+3. Add these to `.env.local` and to Vercel (**Settings → Environment Variables**), then redeploy:
+
+| Name | Value |
+| --- | --- |
+| `ARKESEL_API_KEY` | your Arkesel API key (**secret**: never start it with `NEXT_PUBLIC_`) |
+| `SMS_SENDER_ID` | your approved sender ID, e.g. `CKODE` |
+
+To use a different SMS company, change `sendSms()` in `lib/sms.ts`.
+
+### WhatsApp (optional, through aigh.dev)
+
+Messages can also go out on WhatsApp, from a phone you link to [aigh.dev](https://aigh.dev). Applicants who
+ticked "I use WhatsApp on this number" get the same messages there (guardians get SMS only). The SMS alerts
+list stays SMS-only, because aigh.dev's WhatsApp is meant for one-to-one messages, not mass sending.
+
+1. On aigh.dev, open the WhatsApp dashboard, create a session and scan the QR code with the phone that will
+   send the messages (WhatsApp → **Linked devices**). Use a dedicated CKODE number, not a personal one.
+2. Copy the 12-character **session ID**, create a WhatsApp **API key** (starts with `wap_`), and buy credit.
+3. Add these to `.env.local` and to Vercel, then redeploy:
+
+| Name | Value |
+| --- | --- |
+| `AIGH_WHATSAPP_KEY` | your `wap_…` API key (**secret**: never start it with `NEXT_PUBLIC_`) |
+| `AIGH_WHATSAPP_SESSION` | the 12-character session ID |
+
+If the phone gets disconnected, the dashboard shows "the WhatsApp phone isn't connected": scan the QR code
+again on aigh.dev (the session ID stays the same).
 
 ## Dark mode
 

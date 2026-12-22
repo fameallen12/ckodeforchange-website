@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { Check } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check } from "lucide-react";
 import { ButtonLink, Container, Eyebrow, PageHero, ProgramIcon } from "@/components/ui";
+import { dateRange, getPublicCourses, groupCourses } from "@/lib/courses";
 import { programs, steps } from "@/lib/site";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = { title: "Programs" };
 
-export default function Programs() {
+export default async function Programs() {
+  const { open, soon } = groupCourses(await getPublicCourses());
+  const upcoming = [...open, ...soon];
   return (
     <>
       <PageHero
@@ -38,6 +44,7 @@ export default function Programs() {
                   {p.level}
                 </p>
                 <p className="mt-5 text-lg leading-relaxed text-muted">{p.summary}</p>
+                <UpcomingCourses courses={upcoming.filter((c) => c.program === p.id)} />
               </div>
               <div className="rounded-2xl bg-sand p-6 md:p-7">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">What you'll learn</p>
@@ -71,10 +78,49 @@ export default function Programs() {
             ))}
           </ol>
           <div className="mt-14">
-            <ButtonLink href="/register">Register now</ButtonLink>
+            <ButtonLink href="/courses">See open courses</ButtonLink>
           </div>
         </Container>
       </section>
     </>
+  );
+}
+
+function UpcomingCourses({ courses }: { courses: Awaited<ReturnType<typeof getPublicCourses>> }) {
+  if (courses.length === 0) {
+    return (
+      <p className="mt-6 text-sm text-muted">
+        No course scheduled yet.{" "}
+        <Link href="/courses#alerts" className="font-semibold text-link hover:underline">
+          Get an SMS when one opens
+        </Link>
+      </p>
+    );
+  }
+  return (
+    <div className="mt-6">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Upcoming courses</p>
+      <ul className="mt-3 space-y-2">
+        {courses.map((c) => (
+          <li key={c.id}>
+            <Link
+              href={`/courses/${c.slug}`}
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3 hover:border-brand/40"
+            >
+              <span className="min-w-0">
+                <span className="block font-semibold">{c.title}</span>
+                <span className="block text-sm text-muted">
+                  {[dateRange(c.start_date, c.end_date), c.mode === "online" ? "Online" : c.town].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-link">
+                {c.acceptingApplications ? "Apply" : "Soon"}
+                <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

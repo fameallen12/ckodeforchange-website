@@ -14,6 +14,7 @@ export const site = {
 
 export const nav = [
   { href: "/", label: "Home" },
+  { href: "/courses", label: "Courses" },
   { href: "/programs", label: "Programs" },
   { href: "/blog", label: "Blog" },
   { href: "/gallery", label: "Gallery" },
@@ -133,12 +134,12 @@ export const programs: Program[] = [
 
 export const steps = [
   {
-    title: "Register your interest",
-    body: "Fill in a short form telling us who you are, where you are and what you'd like to learn.",
+    title: "Find a course",
+    body: "Our courses and workshops are posted on the Courses page. Pick one that's open near you, or online.",
   },
   {
-    title: "Get placed in a class",
-    body: "We match you to a program and level, in person in your community or online.",
+    title: "Apply and hear back by SMS",
+    body: "Tell us why you want to take it. Our team reviews every application and texts you the venue if you're accepted.",
   },
   {
     title: "Learn with mentors",

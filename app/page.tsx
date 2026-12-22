@@ -9,12 +9,15 @@ import CountUp from "@/components/CountUp";
 import { about, pillars, programs, socials, stats, values } from "@/lib/site";
 import { getPublishedPosts } from "@/lib/blog";
 import { getPublishedVideos } from "@/lib/videos";
+import { getPublicCourses, groupCourses } from "@/lib/courses";
+import { CourseCard } from "@/components/Courses";
 
 // Check for new posts and videos at most once a minute (the dashboard also refreshes this page instantly)
 export const revalidate = 60;
 
 export default async function Home() {
-  const [latest, videos] = await Promise.all([getPublishedPosts(3), getPublishedVideos()]);
+  const [latest, videos, courses] = await Promise.all([getPublishedPosts(3), getPublishedVideos(), getPublicCourses()]);
+  const openCourses = groupCourses(courses).open.slice(0, 3);
 
   return (
     <>
@@ -190,6 +193,28 @@ export default async function Home() {
         </Container>
       </section>
 
+      {/* ── 6b. Open courses (only when some are open) ─────────────── */}
+      {openCourses.length > 0 && (
+        <section className="border-t border-line bg-card py-20 md:py-28">
+          <Container>
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <Eyebrow>Apply now</Eyebrow>
+                <h2 className="mt-3 text-4xl font-bold md:text-5xl">Open courses</h2>
+              </div>
+              <Link href="/courses" className="group inline-flex items-center gap-2 font-semibold text-link">
+                All courses <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {openCourses.map((c) => (
+                <CourseCard key={c.id} course={c} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+
       {/* ── 7. Latest projects (only once there are posts) ─────────── */}
       {latest.length > 0 && (
         <section className="border-t border-line py-20 md:py-28">
@@ -227,9 +252,9 @@ export default async function Home() {
               {
                 icon: GraduationCap,
                 title: "Learn with us",
-                body: "Sign up for computer literacy, design, coding, web, software or robotics classes, in person or online.",
-                href: "/register",
-                cta: "Register for a program",
+                body: "Apply for a free course or workshop in computer literacy, design, coding, web, software or robotics.",
+                href: "/courses",
+                cta: "See open courses",
               },
               {
                 icon: HeartHandshake,

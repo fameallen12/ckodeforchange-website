@@ -40,14 +40,14 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     );
   }
 
-  const { count } = await supabase
-    .from("submissions")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "new");
+  const [{ count }, { count: pendingApplications }] = await Promise.all([
+    supabase.from("submissions").select("id", { count: "exact", head: true }).eq("status", "new"),
+    supabase.from("applications").select("id", { count: "exact", head: true }).eq("status", "pending"),
+  ]);
 
   return (
     <div className="min-h-screen md:pl-64">
-      <Sidebar email={user.email ?? ""} newCount={count ?? 0} />
+      <Sidebar email={user.email ?? ""} newCount={count ?? 0} pendingApplications={pendingApplications ?? 0} />
       <div className="mx-auto max-w-6xl px-5 py-8 md:px-10 md:py-12">{children}</div>
     </div>
   );

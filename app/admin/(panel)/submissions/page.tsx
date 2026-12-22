@@ -15,7 +15,7 @@ export default async function SubmissionsAdmin({ searchParams }: PageProps<"/adm
   if (!supabase) return null;
 
   const sp = await searchParams;
-  const type = (Object.keys(submissionTypes).includes(String(sp.type)) ? sp.type : "registration") as SubmissionType;
+  const type = (Object.keys(submissionTypes).includes(String(sp.type)) ? sp.type : "mentor") as SubmissionType;
   const status = (STATUSES.includes(sp.status as StatusFilter) ? sp.status : "all") as StatusFilter;
   const open = typeof sp.open === "string" ? sp.open : null;
 

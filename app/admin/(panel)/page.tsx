@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, FileText, Images, Inbox, Plus } from "lucide-react";
+import { ArrowRight, FileText, GraduationCap, Images, Inbox, Plus } from "lucide-react";
 import { getAdmin } from "@/lib/admin";
 import { PageTitle, btn, formatDateTime } from "@/components/admin/ui";
 import { submissionTypes } from "@/components/admin/submissionTypes";
@@ -9,7 +9,7 @@ export default async function Overview() {
   if (!supabase) return null;
 
   const head = { count: "exact", head: true } as const;
-  const [pub, draft, pics, fresh, recent] = await Promise.all([
+  const [pub, draft, pics, fresh, recent, toReview, openCourses] = await Promise.all([
     supabase.from("posts").select("id", head).eq("published", true),
     supabase.from("posts").select("id", head).eq("published", false),
     supabase.from("photos").select("id", head),
@@ -19,10 +19,20 @@ export default async function Overview() {
       .select("id, type, name, email, status, created_at")
       .order("created_at", { ascending: false })
       .limit(6),
+    supabase.from("applications").select("id", head).eq("status", "pending"),
+    supabase.from("courses").select("id", head).eq("status", "open"),
   ]);
+  const [pendingApps, openCount] = [toReview.count ?? 0, openCourses.count ?? 0];
   const [published, drafts, photos, newSubs] = [pub.count ?? 0, draft.count ?? 0, pics.count ?? 0, fresh.count ?? 0];
 
   const cards = [
+    {
+      label: "Applications to review",
+      value: pendingApps,
+      sub: `${openCount} course${openCount === 1 ? "" : "s"} open`,
+      href: "/admin/courses",
+      icon: GraduationCap,
+    },
     { label: "Published posts", value: published, sub: `${drafts} draft${drafts === 1 ? "" : "s"}`, href: "/admin/posts", icon: FileText },
     { label: "Gallery photos", value: photos, sub: "on the website", href: "/admin/gallery", icon: Images },
     { label: "New submissions", value: newSubs, sub: "waiting for review", href: "/admin/submissions?status=new", icon: Inbox },
@@ -32,10 +42,13 @@ export default async function Overview() {
     <>
       <PageTitle
         title="Overview"
-        description="Manage the blog, gallery and form submissions."
+        description="Manage courses, the blog, the gallery and form submissions."
         actions={
           <>
-            <Link href="/admin/posts/new" className={btn.primary}>
+            <Link href="/admin/courses/new" className={btn.primary}>
+              <Plus size={16} /> New course
+            </Link>
+            <Link href="/admin/posts/new" className={btn.secondary}>
               <Plus size={16} /> New post
             </Link>
             <Link href="/admin/gallery" className={btn.secondary}>
@@ -45,7 +58,7 @@ export default async function Overview() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map(({ label, value, sub, href, icon: Icon }) => (
           <Link
             key={label}

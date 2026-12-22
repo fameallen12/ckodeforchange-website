@@ -16,7 +16,7 @@ export default function Footer() {
         </div>
 
         <FooterCol title="Explore">
-          {[...nav, { href: "/faq", label: "FAQ" }, { href: "/mentor", label: "Become a mentor" }, { href: "/register", label: "Register" }].map((n) => (
+          {[...nav, { href: "/faq", label: "FAQ" }, { href: "/mentor", label: "Become a mentor" }].map((n) => (
             <li key={n.href}>
               <Link href={n.href} className="hover:text-white">
                 {n.label}
