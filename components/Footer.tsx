@@ -46,7 +46,7 @@ export default function Footer() {
         </FooterCol>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-5 py-6 text-sm text-white/50">
+        <p className="mx-auto max-w-6xl px-5 py-6 text-center text-sm text-white/50">
           © {site.name}. All rights reserved.
         </p>
       </div>
