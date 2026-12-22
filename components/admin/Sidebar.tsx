@@ -37,7 +37,7 @@ export default function Sidebar({
           <Link href="/admin" className="flex items-center gap-2.5">
             <Image src="/mark.png" alt="" width={20} height={32} className="h-8 w-auto" />
             <span className="font-display text-lg font-bold text-link-strong">
-              CKODE <span className="font-medium text-muted">admin</span>
+              C4C <span className="font-medium text-muted">admin</span>
             </span>
           </Link>
           <div className="flex items-center gap-1 md:hidden">

@@ -486,7 +486,7 @@ function GroupMessage({
   onClose: () => void;
 }) {
   const [group, setGroup] = useState<ApplicationStatus>("accepted");
-  const [text, setText] = useState("CKODE: Hi {name}, a reminder that {course} starts {date}, {time}, at {venue}. See you there!");
+  const [text, setText] = useState("C4C: Hi {name}, a reminder that {course} starts {date}, {time}, at {venue}. See you there!");
   const [guardians, setGuardians] = useState(true);
   const [viaSms, setViaSms] = useState(smsEnabled);
   const [viaWhatsApp, setViaWhatsApp] = useState(whatsappEnabled);

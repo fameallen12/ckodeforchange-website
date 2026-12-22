@@ -34,7 +34,7 @@ export function PageHero({
   title,
   intro,
 }: {
-  eyebrow: string;
+  eyebrow: React.ReactNode;
   title: React.ReactNode;
   intro?: string;
 }) {

@@ -2,7 +2,7 @@
 
 export const site = {
   name: "CKODE FOR CHANGE",
-  shortName: "CKODE",
+  shortName: "C4C",
   tagline: "Everybody must be tech literate.",
   description:
     "CKODE FOR CHANGE equips young people in Ghana — especially in rural communities — with practical tech skills: computer literacy, graphic design, coding, web and software development, and robotics.",

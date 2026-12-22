@@ -9,7 +9,7 @@ import { signOut } from "@/app/admin/actions";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { default: "Dashboard", template: "%s · CKODE admin" },
+  title: { default: "Dashboard", template: "%s · C4C admin" },
   robots: { index: false, follow: false },
 };
 

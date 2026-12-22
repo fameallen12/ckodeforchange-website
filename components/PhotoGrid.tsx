@@ -46,7 +46,7 @@ export default function PhotoGrid({ photos }: { photos: Photo[] }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={p.url}
-                alt={p.alt || p.caption || "Photo from a CKODE project"}
+                alt={p.alt || p.caption || "Photo from a Ckode For Change project"}
                 loading="lazy"
                 className="w-full transition-transform duration-500 group-hover:scale-[1.03]"
               />
@@ -76,7 +76,7 @@ export default function PhotoGrid({ photos }: { photos: Photo[] }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={current.url}
-              alt={current.alt || current.caption || "Photo from a CKODE project"}
+              alt={current.alt || current.caption || "Photo from a Ckode For Change project"}
               className="max-h-full max-w-full rounded-lg object-contain"
               onClick={(e) => e.stopPropagation()}
             />

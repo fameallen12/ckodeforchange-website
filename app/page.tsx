@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, GraduationCap, Handshake, HeartHandshake } from "lucide-react";
-import { ButtonLink, Container, Eyebrow, ProgramIcon } from "@/components/ui";
+import { ButtonLink, Container, Eyebrow } from "@/components/ui";
 import { NewsletterForm } from "@/components/Forms";
 import { PostCard } from "@/components/Blog";
 import VideoShowcase from "@/components/VideoShowcase";
 import CountUp from "@/components/CountUp";
-import { about, pillars, programs, socials, stats, values } from "@/lib/site";
+import { about, socials, stats } from "@/lib/site";
 import { getPublishedPosts } from "@/lib/blog";
 import { getPublishedVideos } from "@/lib/videos";
 import { getPublicCourses, groupCourses } from "@/lib/courses";
@@ -78,7 +78,7 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* ── 3. Who we are ──────────────────────────────────────────── */}
+      {/* ── 3. Who we are (short; the full story is on About) ────────── */}
       <section id="about" className="scroll-mt-16 py-20 md:py-28">
         <Container>
           <div className="grid items-center gap-12 md:grid-cols-[1.1fr_1fr]">
@@ -87,10 +87,11 @@ export default async function Home() {
               <h2 className="mt-3 text-4xl font-bold md:text-5xl">
                 Driving change through <span className="mark">technology education</span>
               </h2>
-              <div className="mt-6 space-y-5 text-lg leading-relaxed text-muted">
-                {about.whatWeDo.map((p) => (
-                  <p key={p.slice(0, 20)}>{p}</p>
-                ))}
+              <p className="mt-6 text-lg leading-relaxed text-muted">{about.whatWeDo[0]}</p>
+              <div className="mt-8">
+                <ButtonLink href="/about" variant="ghost">
+                  Our story, mission and values
+                </ButtonLink>
               </div>
             </div>
             <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-night">
@@ -103,99 +104,12 @@ export default async function Home() {
               />
             </div>
           </div>
-
-          <div className="mt-14 grid gap-6 md:grid-cols-2">
-            <div className="rounded-3xl border border-line bg-card p-8 md:p-10">
-              <Eyebrow>Our mission</Eyebrow>
-              <p className="mt-4 text-lg leading-relaxed">{about.mission}</p>
-            </div>
-            <div className="rounded-3xl bg-brand p-8 text-white md:p-10">
-              <Eyebrow light>Our vision</Eyebrow>
-              <p className="mt-4 text-lg leading-relaxed">{about.vision}</p>
-            </div>
-          </div>
         </Container>
       </section>
 
-      {/* ── 4. How we work ─────────────────────────────────────────── */}
-      <section className="bg-brand-dark py-20 text-white md:py-28">
-        <Container className="grid gap-14 lg:grid-cols-[1fr_1.3fr]">
-          <div>
-            <Eyebrow light>Our goals for every learner</Eyebrow>
-            <h2 className="mt-3 text-4xl font-bold md:text-5xl">Continuous learning, real growth</h2>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-white/75">
-              In a fast-changing world, the ability to keep learning is what moves people forward, personally and
-              professionally. We make that journey possible wherever you start from.
-            </p>
-          </div>
-          <div className="grid gap-px overflow-hidden rounded-3xl bg-white/10 sm:grid-cols-2">
-            {pillars.map((p, i) => (
-              <div key={p.title} className="bg-brand-dark p-7">
-                <p className="font-display text-sm font-bold text-sun">0{i + 1}</p>
-                <h3 className="mt-3 text-xl font-bold">{p.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-white/70">{p.body}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* ── 5. What we teach ───────────────────────────────────────── */}
-      <section className="py-20 md:py-28">
-        <Container>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <Eyebrow>What we teach</Eyebrow>
-              <h2 className="mt-3 max-w-xl text-4xl font-bold md:text-5xl">
-                Skills for a <span className="mark">tech-driven</span> world
-              </h2>
-            </div>
-            <Link href="/courses" className="group inline-flex items-center gap-2 font-semibold text-link">
-              See courses <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {programs.map((p) => (
-              <Link
-                key={p.id}
-                href={`/courses?program=${p.id}#courses`}
-                className="group flex flex-col rounded-3xl border border-line bg-card p-7 transition hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl hover:shadow-brand/5"
-              >
-                <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-link">
-                  <ProgramIcon name={p.icon} />
-                </span>
-                <h3 className="mt-6 text-xl font-bold">{p.title}</h3>
-                <p className="mt-2 flex-1 text-[15px] leading-relaxed text-muted">{p.summary}</p>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-link">
-                  See courses <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* ── 6. Values ──────────────────────────────────────────────── */}
-      <section className="border-y border-line bg-card py-20 md:py-24">
-        <Container>
-          <Eyebrow>Our values</Eyebrow>
-          <h2 className="mt-3 text-4xl font-bold">What guides us</h2>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {values.map((v) => (
-              <div key={v.title} className="rounded-3xl border border-line p-6">
-                <span className="block h-1.5 w-8 rounded-full bg-sun" />
-                <h3 className="mt-5 text-lg font-bold">{v.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted">{v.body}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* ── 6b. Open courses (only when some are open) ─────────────── */}
+      {/* ── 4. Open courses (only when some are open) ────────────────── */}
       {openCourses.length > 0 && (
-        <section className="border-t border-line bg-card py-20 md:py-28">
+        <section className="border-y border-line bg-card py-20 md:py-28">
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
@@ -215,9 +129,9 @@ export default async function Home() {
         </section>
       )}
 
-      {/* ── 7. Latest projects (only once there are posts) ─────────── */}
+      {/* ── 5. Latest projects (only once there are posts) ─────────── */}
       {latest.length > 0 && (
-        <section className="border-t border-line py-20 md:py-28">
+        <section className="py-20 md:py-28">
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
@@ -237,7 +151,7 @@ export default async function Home() {
         </section>
       )}
 
-      {/* ── 8. Get involved ────────────────────────────────────────── */}
+      {/* ── 6. Get involved + community ──────────────────────────────── */}
       <section id="get-involved" className="scroll-mt-16 border-t border-line bg-card py-20 md:py-28">
         <Container>
           <div className="text-center">
@@ -290,44 +204,32 @@ export default async function Home() {
               </div>
             ))}
           </div>
-        </Container>
-      </section>
 
-      {/* ── 9. Community + newsletter ──────────────────────────────── */}
-      <section className="py-20 md:py-28">
-        <Container>
-          <div className="relative overflow-hidden rounded-[2rem] bg-night px-7 py-14 text-white md:px-14 md:py-16">
-            <div className="absolute -right-16 -top-16 size-72 rounded-full bg-brand/40 blur-3xl" aria-hidden />
-            <div className="relative grid gap-12 md:grid-cols-2">
-              <div>
-                <h2 className="text-3xl font-bold md:text-4xl">Join the community</h2>
-                <p className="mt-4 max-w-md text-white/70">
-                  Connect with learners, mentors and volunteers. Get help, share what you build and hear about new
-                  classes first.
-                </p>
-                <div className="mt-7 flex flex-wrap gap-2.5">
-                  {socials.map((s) => (
-                    <a
-                      key={s.label}
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-full border border-white/20 px-4 py-2 text-sm font-medium transition-colors hover:border-sun hover:text-sun"
-                    >
-                      {s.label}
-                    </a>
-                  ))}
-                </div>
+          <div className="mt-6 grid items-center gap-8 rounded-3xl bg-night px-7 py-8 text-white md:grid-cols-[1fr_1.2fr] md:px-10">
+            <div>
+              <h3 className="text-2xl font-bold">Join the community</h3>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {socials.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-white/20 px-4 py-2 text-sm font-medium transition-colors hover:border-sun hover:text-sun"
+                  >
+                    {s.label}
+                  </a>
+                ))}
               </div>
-              <div>
-                <h3 className="text-2xl font-bold">Get our newsletter</h3>
-                <p className="mt-3 mb-6 text-white/70">News, events and new programs, straight to your inbox.</p>
-                <NewsletterForm />
-              </div>
+            </div>
+            <div>
+              <p className="mb-3 text-white/70">Get our newsletter: news, events and new courses.</p>
+              <NewsletterForm />
             </div>
           </div>
         </Container>
       </section>
+
     </>
   );
 }

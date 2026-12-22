@@ -13,12 +13,12 @@ export default function LoginPage() {
         <Link href="/" className="mx-auto flex w-fit items-center gap-2.5">
           <Image src="/mark.png" alt="" width={20} height={32} className="h-9 w-auto" />
           <span className="font-display text-xl font-bold text-link-strong">
-            CKODE <span className="font-medium text-muted">admin</span>
+            C4C <span className="font-medium text-muted">admin</span>
           </span>
         </Link>
         <div className="mt-8 rounded-3xl border border-line bg-card p-7 shadow-xl shadow-brand/5">
           <h1 className="text-2xl font-bold">Sign in</h1>
-          <p className="mt-1 text-sm text-muted">For CKODE team members only.</p>
+          <p className="mt-1 text-sm text-muted">For Ckode For Change team members only.</p>
           {supabaseConfigured ? (
             <LoginForm />
           ) : (

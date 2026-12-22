@@ -140,7 +140,7 @@ messages, not mass sending.
 **WhatsApp**
 
 1. On aigh.dev, open the WhatsApp dashboard, create a session and scan the QR code with the phone that will
-   send the messages (WhatsApp → **Linked devices**). Use a dedicated CKODE number, not a personal one.
+   send the messages (WhatsApp → **Linked devices**). Use a dedicated Ckode For Change number, not a personal one.
 2. Copy the 12-character **session ID**, create a WhatsApp **API key** (starts with `wap_`), and buy credit.
 
 **Then** add the values to `.env.local` and to Vercel (**Settings → Environment Variables**), and redeploy:

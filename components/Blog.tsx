@@ -51,7 +51,7 @@ export function PostCard({ post }: { post: Post }) {
             className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="grid size-full place-items-center font-display text-5xl font-bold text-link/30">CKODE</div>
+          <div className="grid size-full place-items-center font-display text-5xl font-bold text-link/30">C4C</div>
         )}
         <div className="absolute left-4 top-4 flex flex-wrap gap-2">
           <StatusBadge status={post.status} />

@@ -31,10 +31,10 @@ create table if not exists public.courses (
   status         text not null default 'draft'
                  check (status in ('draft', 'coming_soon', 'open', 'closed', 'completed')),
   post_id        uuid references public.posts (id) on delete set null,  -- story after it ends
-  sms_received   text not null default 'CKODE: Hi {name}, we received your application for {course}. We will text you after applications close on {deadline}.',
-  sms_accepted   text not null default 'CKODE: Congrats {name}! You are accepted for {course}. Starts {date}, {time}, at {venue}. Reply YES to confirm your place.',
-  sms_waitlisted text not null default 'CKODE: Hi {name}, {course} is full for now. You are on the waitlist and we will text you if a place opens.',
-  sms_declined   text not null default 'CKODE: Hi {name}, thank you for applying to {course}. We could not offer you a place this time. We will text you about future courses.',
+  sms_received   text not null default 'C4C: Hi {name}, we received your application for {course}. We will text you after applications close on {deadline}.',
+  sms_accepted   text not null default 'C4C: Congrats {name}! You are accepted for {course}. Starts {date}, {time}, at {venue}. Reply YES to confirm your place.',
+  sms_waitlisted text not null default 'C4C: Hi {name}, {course} is full for now. You are on the waitlist and we will text you if a place opens.',
+  sms_declined   text not null default 'C4C: Hi {name}, thank you for applying to {course}. We could not offer you a place this time. We will text you about future courses.',
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
 );

@@ -11,7 +11,7 @@ type Status = "idle" | "sending" | "sent" | "error";
 export type SubmissionType = "registration" | "mentor" | "contact" | "newsletter";
 
 // Saves each form entry to the admin dashboard (Supabase) and emails it to the
-// CKODE inbox (FormSubmit) at the same time. It counts as sent if either works.
+// Ckode For Change inbox (FormSubmit) at the same time. It counts as sent if either works.
 function useSubmit(type: SubmissionType, subject: string) {
   const [status, setStatus] = useState<Status>("idle");
 
@@ -100,7 +100,7 @@ function Success({ title, body }: { title: string; body: string }) {
 }
 
 export function ContactForm() {
-  const { status, onSubmit } = useSubmit("contact", "New message from the CKODE website");
+  const { status, onSubmit } = useSubmit("contact", "New message from the Ckode For Change website");
   if (status === "sent")
     return <Success title="Message sent" body="Thanks for reaching out. We'll get back to you shortly." />;
 
@@ -127,7 +127,7 @@ export function ContactForm() {
 }
 
 export function NewsletterForm() {
-  const { status, onSubmit } = useSubmit("newsletter", "New newsletter subscriber — CKODE website");
+  const { status, onSubmit } = useSubmit("newsletter", "New newsletter subscriber — Ckode For Change website");
   if (status === "sent")
     return <p className="font-medium text-sun" role="status">You're subscribed. Thanks for joining us!</p>;
 
@@ -155,7 +155,7 @@ export function NewsletterForm() {
 }
 
 export function MentorForm() {
-  const { status, onSubmit } = useSubmit("mentor", "New mentor application — CKODE website");
+  const { status, onSubmit } = useSubmit("mentor", "New mentor application — Ckode For Change website");
   if (status === "sent")
     return (
       <Success
@@ -257,7 +257,7 @@ export function MentorForm() {
       <fieldset className="space-y-4">
         <legend className="mb-3 font-display text-lg font-bold">A little more</legend>
         <div>
-          <label htmlFor="m-why" className={label}>Why do you want to mentor with CKODE?</label>
+          <label htmlFor="m-why" className={label}>Why do you want to mentor with Ckode For Change?</label>
           <textarea id="m-why" name="motivation" rows={4} required className={field} />
         </div>
         <div>

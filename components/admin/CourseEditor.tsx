@@ -12,13 +12,13 @@ import { Notice, btn, inputClass, labelClass } from "./ui";
 
 const DEFAULT_SMS = {
   sms_received:
-    "CKODE: Hi {name}, we received your application for {course}. We will text you after applications close on {deadline}.",
+    "C4C: Hi {name}, we received your application for {course}. We will text you after applications close on {deadline}.",
   sms_accepted:
-    "CKODE: Congrats {name}! You are accepted for {course}. Starts {date}, {time}, at {venue}. Reply YES to confirm your place.",
+    "C4C: Congrats {name}! You are accepted for {course}. Starts {date}, {time}, at {venue}. Reply YES to confirm your place.",
   sms_waitlisted:
-    "CKODE: Hi {name}, {course} is full for now. You are on the waitlist and we will text you if a place opens.",
+    "C4C: Hi {name}, {course} is full for now. You are on the waitlist and we will text you if a place opens.",
   sms_declined:
-    "CKODE: Hi {name}, thank you for applying to {course}. We could not offer you a place this time. We will text you about future courses.",
+    "C4C: Hi {name}, thank you for applying to {course}. We could not offer you a place this time. We will text you about future courses.",
 };
 
 const SMS_FIELDS = [
@@ -423,7 +423,7 @@ export default function CourseEditor({
               count={alertsCount}
               smsEnabled={smsEnabled}
               defaultMessage={fillSms(
-                `CKODE: New course: {course}${course.mode === "online" ? " (online)" : course.town ? " in " + course.town : ""}, starts {date}. Apply by {deadline}: ${link}`,
+                `C4C: New course: {course}${course.mode === "online" ? " (online)" : course.town ? " in " + course.town : ""}, starts {date}. Apply by {deadline}: ${link}`,
                 course,
                 null,
               )}

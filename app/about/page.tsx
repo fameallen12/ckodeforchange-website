@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ButtonLink, Container, Eyebrow, PageHero } from "@/components/ui";
-import { about, values } from "@/lib/site";
+import { about, pillars, values } from "@/lib/site";
 import { getTeam } from "@/lib/team";
 
 export const metadata: Metadata = { title: "About us" };
@@ -51,7 +51,30 @@ export default async function About() {
         </Container>
       </section>
 
-      <section className="border-y border-line bg-card py-20">
+      {/* Goals for every learner */}
+      <section className="bg-brand-dark py-20 text-white md:py-28">
+        <Container className="grid gap-14 lg:grid-cols-[1fr_1.3fr]">
+          <div>
+            <Eyebrow light>Our goals for every learner</Eyebrow>
+            <h2 className="mt-3 text-4xl font-bold md:text-5xl">Continuous learning, real growth</h2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-white/75">
+              In a fast-changing world, the ability to keep learning is what moves people forward, personally and
+              professionally. We make that journey possible wherever you start from.
+            </p>
+          </div>
+          <div className="grid gap-px overflow-hidden rounded-3xl bg-white/10 sm:grid-cols-2">
+            {pillars.map((p, i) => (
+              <div key={p.title} className="bg-brand-dark p-7">
+                <p className="font-display text-sm font-bold text-sun">0{i + 1}</p>
+                <h3 className="mt-3 text-xl font-bold">{p.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/70">{p.body}</p>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section className="border-b border-line bg-card py-20">
         <Container>
           <Eyebrow>Core values</Eyebrow>
           <h2 className="mt-3 text-4xl font-bold">What guides us</h2>
@@ -70,7 +93,7 @@ export default async function About() {
       <section id="team" className="py-20 md:py-28">
         <Container>
           <Eyebrow>Our team</Eyebrow>
-          <h2 className="mt-3 text-4xl font-bold">The people behind CKODE</h2>
+          <h2 className="mt-3 text-4xl font-bold">The people behind Ckode For Change</h2>
           {team.length > 0 && (
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {team.map((m) => (

@@ -52,7 +52,7 @@ export default function SubmissionsList({
     const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ckode-${type}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `c4c-${type}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
