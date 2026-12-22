@@ -11,7 +11,6 @@ import { sendOnChannels, sendSms, smsEnabled, summarise, whatsappEnabled, type C
 function refreshCourses(slug?: string) {
   revalidatePath("/");
   revalidatePath("/courses");
-  revalidatePath("/programs");
   if (slug) revalidatePath(`/courses/${slug}`);
   revalidatePath("/admin", "layout");
 }

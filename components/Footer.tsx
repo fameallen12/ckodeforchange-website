@@ -28,7 +28,7 @@ export default function Footer() {
         <FooterCol title="Programs">
           {programs.map((p) => (
             <li key={p.id}>
-              <Link href={`/programs#${p.id}`} className="hover:text-white">
+              <Link href={`/courses?program=${p.id}#courses`} className="hover:text-white">
                 {p.title}
               </Link>
             </li>

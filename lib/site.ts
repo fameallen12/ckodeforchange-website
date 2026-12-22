@@ -15,7 +15,6 @@ export const site = {
 export const nav = [
   { href: "/", label: "Home" },
   { href: "/courses", label: "Courses" },
-  { href: "/programs", label: "Programs" },
   { href: "/blog", label: "Blog" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About" },
@@ -129,25 +128,6 @@ export const programs: Program[] = [
       "Sensors, motors and simple robots",
       "An introduction to ROS (Robot Operating System)",
     ],
-  },
-];
-
-export const steps = [
-  {
-    title: "Find a course",
-    body: "Our courses and workshops are posted on the Courses page. Pick one that's open near you, or online.",
-  },
-  {
-    title: "Apply and hear back by SMS",
-    body: "Tell us why you want to take it. Our team reviews every application and texts you the venue if you're accepted.",
-  },
-  {
-    title: "Learn with mentors",
-    body: "Follow a structured curriculum with mentors who guide you, answer questions and keep you on track.",
-  },
-  {
-    title: "Build and grow",
-    body: "Create real projects, join the community and get connected to internships and further opportunities.",
   },
 ];
 

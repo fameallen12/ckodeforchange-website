@@ -19,7 +19,7 @@ The page reloads automatically when you save a file.
 | --- | --- |
 | All text: programs, FAQ, stats, values, mission, social links, email | `lib/site.ts` |
 | Home page layout | `app/page.tsx` |
-| Other pages | `app/about`, `app/courses`, `app/programs`, `app/faq`, `app/contact`, `app/mentor` |
+| Other pages | `app/about`, `app/courses`, `app/faq`, `app/contact`, `app/mentor` |
 | Navigation and footer | `components/Header.tsx`, `components/Footer.tsx` |
 | Colours and fonts | `app/globals.css` |
 | Images | `public/` (team photos in `public/team/`) |

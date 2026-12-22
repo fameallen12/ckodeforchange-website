@@ -6,9 +6,11 @@ const nextConfig: NextConfig = {
     return [
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/about.html", destination: "/about", permanent: true },
-      { source: "/programs.html", destination: "/programs", permanent: true },
-      { source: "/services.html", destination: "/programs", permanent: true },
-      { source: "/services", destination: "/programs", permanent: true },
+      { source: "/programs.html", destination: "/courses", permanent: true },
+      { source: "/services.html", destination: "/courses", permanent: true },
+      { source: "/services", destination: "/courses", permanent: true },
+      // The Programs page was merged into Courses (filter by program there)
+      { source: "/programs", destination: "/courses", permanent: true },
       { source: "/faq.html", destination: "/faq", permanent: true },
       { source: "/contacts.html", destination: "/contact", permanent: true },
       { source: "/contacts", destination: "/contact", permanent: true },

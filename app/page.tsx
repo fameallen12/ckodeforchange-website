@@ -150,8 +150,8 @@ export default async function Home() {
                 Skills for a <span className="mark">tech-driven</span> world
               </h2>
             </div>
-            <Link href="/programs" className="group inline-flex items-center gap-2 font-semibold text-link">
-              All programs <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+            <Link href="/courses" className="group inline-flex items-center gap-2 font-semibold text-link">
+              See courses <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
 
@@ -159,7 +159,7 @@ export default async function Home() {
             {programs.map((p) => (
               <Link
                 key={p.id}
-                href={`/programs#${p.id}`}
+                href={`/courses?program=${p.id}#courses`}
                 className="group flex flex-col rounded-3xl border border-line bg-card p-7 transition hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl hover:shadow-brand/5"
               >
                 <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-link">
@@ -168,7 +168,7 @@ export default async function Home() {
                 <h3 className="mt-6 text-xl font-bold">{p.title}</h3>
                 <p className="mt-2 flex-1 text-[15px] leading-relaxed text-muted">{p.summary}</p>
                 <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-link">
-                  Learn more <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+                  See courses <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                 </span>
               </Link>
             ))}
