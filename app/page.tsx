@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, GraduationCap, Handshake, HeartHandshake, Users } from "lucide-react";
+import { ArrowRight, Handshake, HeartHandshake, Users } from "lucide-react";
 import { ButtonLink, Container, Eyebrow } from "@/components/ui";
 import { NewsletterForm } from "@/components/Forms";
 import { PostCard } from "@/components/Blog";
@@ -158,18 +158,11 @@ export default async function Home() {
             <Eyebrow>Get involved</Eyebrow>
             <h2 className="mt-3 text-4xl font-bold md:text-5xl">Be part of the journey</h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-muted">
-              Whether you want to learn, teach or support our work, there&apos;s a place for you.
+              Whether you want to teach, volunteer or support our work, there&apos;s a place for you.
             </p>
           </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
             {[
-              {
-                icon: GraduationCap,
-                title: "Learn with us",
-                body: "Apply for a free course or workshop in computer literacy, design, coding, web, software or robotics.",
-                href: "/courses",
-                cta: "See open courses",
-              },
               {
                 icon: HeartHandshake,
                 title: "Become a mentor",
@@ -190,21 +183,22 @@ export default async function Home() {
                 body: "Schools, organisations and sponsors: help us reach more communities and more young people.",
                 href: "/contact",
                 cta: "Get in touch",
+                featured: true,
               },
-            ].map(({ icon: Icon, title, body, href, cta }, i) => (
+            ].map(({ icon: Icon, title, body, href, cta, featured }) => (
               <div
                 key={title}
-                className={`flex flex-col rounded-3xl p-8 ${i === 0 ? "bg-brand text-white" : "border border-line bg-sand"}`}
+                className={`flex flex-col rounded-3xl p-8 ${featured ? "bg-brand text-white" : "border border-line bg-sand"}`}
               >
                 <span
-                  className={`grid size-12 place-items-center rounded-2xl ${i === 0 ? "bg-white/15 text-white" : "bg-brand-soft text-link"}`}
+                  className={`grid size-12 place-items-center rounded-2xl ${featured ? "bg-white/15 text-white" : "bg-brand-soft text-link"}`}
                 >
                   <Icon size={24} strokeWidth={1.8} />
                 </span>
                 <h3 className="mt-6 text-2xl font-bold">{title}</h3>
-                <p className={`mt-2 flex-1 leading-relaxed ${i === 0 ? "text-white/80" : "text-muted"}`}>{body}</p>
+                <p className={`mt-2 flex-1 leading-relaxed ${featured ? "text-white/80" : "text-muted"}`}>{body}</p>
                 <div className="mt-7">
-                  <ButtonLink href={href} variant={i === 0 ? "sun" : "primary"}>
+                  <ButtonLink href={href} variant={featured ? "sun" : "primary"}>
                     {cta}
                   </ButtonLink>
                 </div>
