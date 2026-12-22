@@ -121,39 +121,38 @@ Until these are set, the site still works: the blog and gallery show "coming soo
 In Supabase → **SQL Editor**, run `supabase/04_courses.sql` once, then `supabase/05_whatsapp.sql` (paste
 each, then **Run**). New projects get both automatically from `setup.sql`.
 
-### SMS (optional, switch on when ready)
+### SMS and WhatsApp (optional, through aigh.dev)
 
-The site sends texts through [Arkesel](https://arkesel.com), a Ghanaian SMS service. SMS and WhatsApp
-(below) are separate: set up either, both, or neither. With neither, everything still works except the
-messages: decisions are saved and you can call or WhatsApp people yourself from the dashboard.
+Both kinds of message go through [aigh.dev](https://aigh.dev). They are separate: set up SMS, WhatsApp,
+both, or neither. With neither, everything still works except the messages: decisions are saved and you
+can call or WhatsApp people yourself from the dashboard.
 
-1. Create an Arkesel account, buy SMS credit, and register a **sender ID** (e.g. `CKODE`). Sender IDs
-   need approval, which can take a few days.
-2. Copy your **API key** from the Arkesel dashboard.
-3. Add these to `.env.local` and to Vercel (**Settings → Environment Variables**), then redeploy:
+Applicants who ticked "I use WhatsApp on this number" get the same messages on WhatsApp too (guardians get
+SMS only). The SMS alerts list stays SMS-only, because aigh.dev's WhatsApp is meant for one-to-one
+messages, not mass sending.
 
-| Name | Value |
-| --- | --- |
-| `ARKESEL_API_KEY` | your Arkesel API key (**secret**: never start it with `NEXT_PUBLIC_`) |
-| `SMS_SENDER_ID` | your approved sender ID, e.g. `CKODE` |
+**SMS**
 
-To use a different SMS company, change `sendSms()` in `lib/sms.ts`.
+1. On aigh.dev, open the SMS dashboard, buy credit, and register a **sender ID** (e.g. `CKODE`, 3–11
+   characters). It must be approved before it can be used.
+2. Create an SMS **API key** (starts with `smp_`).
 
-### WhatsApp (optional, through aigh.dev)
-
-Messages can also go out on WhatsApp, from a phone you link to [aigh.dev](https://aigh.dev). Applicants who
-ticked "I use WhatsApp on this number" get the same messages there (guardians get SMS only). The SMS alerts
-list stays SMS-only, because aigh.dev's WhatsApp is meant for one-to-one messages, not mass sending.
+**WhatsApp**
 
 1. On aigh.dev, open the WhatsApp dashboard, create a session and scan the QR code with the phone that will
    send the messages (WhatsApp → **Linked devices**). Use a dedicated CKODE number, not a personal one.
 2. Copy the 12-character **session ID**, create a WhatsApp **API key** (starts with `wap_`), and buy credit.
-3. Add these to `.env.local` and to Vercel, then redeploy:
+
+**Then** add the values to `.env.local` and to Vercel (**Settings → Environment Variables**), and redeploy:
 
 | Name | Value |
 | --- | --- |
-| `AIGH_WHATSAPP_KEY` | your `wap_…` API key (**secret**: never start it with `NEXT_PUBLIC_`) |
+| `AIGH_SMS_KEY` | your `smp_…` SMS API key |
+| `AIGH_SMS_SENDER` | your approved sender ID, e.g. `CKODE` |
+| `AIGH_WHATSAPP_KEY` | your `wap_…` WhatsApp API key |
 | `AIGH_WHATSAPP_SESSION` | the 12-character session ID |
+
+These are secrets: never start them with `NEXT_PUBLIC_`.
 
 If the phone gets disconnected, the dashboard shows "the WhatsApp phone isn't connected": scan the QR code
 again on aigh.dev (the session ID stays the same).

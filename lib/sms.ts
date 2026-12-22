@@ -1,29 +1,29 @@
 import "server-only";
 
 // ─────────────────────────────────────────────────────────────────────
-//  Sending SMS and WhatsApp messages
+//  Sending SMS and WhatsApp messages, both through aigh.dev
 //
 //  Each channel stays OFF until its settings are added (in .env.local and
 //  in Vercel). These are secrets — never start them with NEXT_PUBLIC_.
 //
-//  SMS (Arkesel):
-//    ARKESEL_API_KEY     your Arkesel API key
-//    SMS_SENDER_ID       the sender name approved on your account, e.g. CKODE
+//  SMS:
+//    AIGH_SMS_KEY           your SMS API key (starts with smp_)
+//    AIGH_SMS_SENDER        your approved sender ID, e.g. CKODE (3–11 characters)
 //
-//  WhatsApp (aigh.dev):
+//  WhatsApp:
 //    AIGH_WHATSAPP_KEY      your WhatsApp API key (starts with wap_)
 //    AIGH_WHATSAPP_SESSION  the 12-character session ID of the connected phone
 // ─────────────────────────────────────────────────────────────────────
 
-const ARKESEL_KEY = process.env.ARKESEL_API_KEY ?? "";
-const SENDER = (process.env.SMS_SENDER_ID ?? "CKODE").slice(0, 11);
-const ARKESEL_URL = process.env.ARKESEL_API_URL || "https://sms.arkesel.com/api/v2/sms/send";
+const API = (process.env.AIGH_API_BASE || "https://aigh.dev/api/v1").replace(/\/$/, "");
+
+const SMS_KEY = process.env.AIGH_SMS_KEY ?? "";
+const SMS_SENDER = (process.env.AIGH_SMS_SENDER ?? "").trim();
 
 const WA_KEY = process.env.AIGH_WHATSAPP_KEY ?? "";
 const WA_SESSION = process.env.AIGH_WHATSAPP_SESSION ?? "";
-const WA_URL = process.env.AIGH_API_URL || "https://aigh.dev/api/v1/whatsapp";
 
-export const smsEnabled = Boolean(ARKESEL_KEY);
+export const smsEnabled = Boolean(SMS_KEY && SMS_SENDER);
 export const whatsappEnabled = Boolean(WA_KEY && WA_SESSION);
 
 export type Channel = "sms" | "whatsapp";
@@ -45,21 +45,29 @@ const unique = (to: string | string[]) =>
 
 // ── SMS ─────────────────────────────────────────────────────────────────
 
+const SMS_ERRORS: Record<number, string> = {
+  401: "the SMS API key is wrong or inactive",
+  402: "out of SMS credits",
+};
+
 export async function sendSms(to: string | string[], message: string): Promise<SendResult> {
   const recipients = unique(to);
   if (recipients.length === 0) return { ok: false, error: "No phone number" };
   if (!smsEnabled) return { ok: false, off: true };
   try {
-    // Arkesel takes up to 100 numbers per request
+    // aigh.dev takes up to 100 numbers per request
     for (let i = 0; i < recipients.length; i += 100) {
-      const res = await fetch(ARKESEL_URL, {
+      const res = await fetch(`${API}/sms/send`, {
         method: "POST",
-        headers: { "api-key": ARKESEL_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ sender: SENDER, message, recipients: recipients.slice(i, i + 100) }),
+        headers: { Authorization: `Bearer ${SMS_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ recipients: recipients.slice(i, i + 100), message: message.slice(0, 5000), sender_id: SMS_SENDER }),
         cache: "no-store",
       });
-      const body = (await res.json().catch(() => ({}))) as { status?: string; message?: string };
-      if (!res.ok || body.status !== "success") return { ok: false, error: body.message || `SMS service answered ${res.status}` };
+      const body = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
+      if (!res.ok || body.success === false) {
+        const sent = i > 0 ? ` (the first ${i} were sent)` : "";
+        return { ok: false, error: (SMS_ERRORS[res.status] ?? body.message ?? `SMS service answered ${res.status}`) + sent };
+      }
     }
     return { ok: true };
   } catch (err) {
@@ -88,7 +96,7 @@ export async function sendWhatsApp(to: string | string[], message: string): Prom
   for (const [i, recipient] of recipients.entries()) {
     if (i > 0) await pause(400);
     try {
-      const res = await fetch(`${WA_URL}/send`, {
+      const res = await fetch(`${API}/whatsapp/send`, {
         method: "POST",
         headers: { Authorization: `Bearer ${WA_KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({ session_uuid: WA_SESSION, recipient, message: message.slice(0, 4096) }),
