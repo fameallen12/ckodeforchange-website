@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, GraduationCap, Handshake, HeartHandshake } from "lucide-react";
+import { ArrowRight, GraduationCap, Handshake, HeartHandshake, Users } from "lucide-react";
 import { ButtonLink, Container, Eyebrow } from "@/components/ui";
 import { NewsletterForm } from "@/components/Forms";
 import { PostCard } from "@/components/Blog";
@@ -161,7 +161,7 @@ export default async function Home() {
               Whether you want to learn, teach or support our work, there&apos;s a place for you.
             </p>
           </div>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 icon: GraduationCap,
@@ -176,6 +176,13 @@ export default async function Home() {
                 body: "Give a few hours a week to guide young learners and share the skills you already have.",
                 href: "/mentor",
                 cta: "Apply to mentor",
+              },
+              {
+                icon: Users,
+                title: "Join the team",
+                body: "Help us run courses or tell our story as a volunteer. See which roles are open.",
+                href: "/join",
+                cta: "See open roles",
               },
               {
                 icon: Handshake,

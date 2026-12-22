@@ -19,7 +19,7 @@ The page reloads automatically when you save a file.
 | --- | --- |
 | All text: programs, FAQ, stats, values, mission, social links, email | `lib/site.ts` |
 | Home page layout | `app/page.tsx` |
-| Other pages | `app/about`, `app/courses`, `app/faq`, `app/contact`, `app/mentor` |
+| Other pages | `app/about`, `app/courses`, `app/join`, `app/faq`, `app/contact`, `app/mentor` |
 | Navigation and footer | `components/Header.tsx`, `components/Footer.tsx` |
 | Colours and fonts | `app/globals.css` |
 | Images | `public/` (team photos in `public/team/`) |
@@ -37,6 +37,8 @@ Go to **/admin** on the site (e.g. `https://your-site.vercel.app/admin`) and sig
   accepted), export applicants to a spreadsheet, and text the **SMS alerts list** when a new course opens.
   A course stays a draft until you press **Open for applications**; applications stop automatically after
   the deadline.
+- **Volunteer roles:** add, edit, open or close the roles shown on the **Join the team** page (`/join`).
+  Applications arrive in **Submissions → Volunteer applications**.
 - **SMS alerts list:** people who left their number on the Courses page to hear about new courses.
 - **Blog posts:** write, edit, publish or hide posts about past, ongoing and upcoming projects.
   Posts stay as drafts until you press **Publish**.
@@ -118,8 +120,8 @@ Until these are set, the site still works: the blog and gallery show "coming soo
 
 ### Courses update (if your database was set up before courses existed)
 
-In Supabase → **SQL Editor**, run `supabase/04_courses.sql` once, then `supabase/05_whatsapp.sql` (paste
-each, then **Run**). New projects get both automatically from `setup.sql`.
+In Supabase → **SQL Editor**, run `supabase/04_courses.sql` once, then `supabase/05_whatsapp.sql` and
+`supabase/07_roles.sql` (paste each, then **Run**). New projects get them automatically from `setup.sql`.
 
 ### SMS and WhatsApp (optional, through aigh.dev)
 

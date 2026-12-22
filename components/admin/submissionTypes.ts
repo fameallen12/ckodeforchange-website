@@ -14,6 +14,20 @@ export const submissionTypes = {
       heard_from: "Heard about us from",
     },
   },
+  volunteer: {
+    label: "Volunteer applications",
+    fields: {
+      role: "Role",
+      location: "City / town",
+      current_role: "Currently",
+      motivation: "Why they want this role",
+      skills: "Experience and skills",
+      availability: "Time available",
+      start: "Can start",
+      links: "Links",
+      heard_from: "Heard about us from",
+    },
+  },
   contact: {
     label: "Messages",
     fields: { message: "Message" },

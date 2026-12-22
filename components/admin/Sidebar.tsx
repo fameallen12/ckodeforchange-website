@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BellRing, Clapperboard, ExternalLink, FileText, GraduationCap, Images, Inbox, LayoutDashboard, LogOut, Users } from "lucide-react";
+import { BellRing, BriefcaseBusiness, Clapperboard, ExternalLink, FileText, GraduationCap, Images, Inbox, LayoutDashboard, LogOut, Users } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { signOut } from "@/app/admin/actions";
 
@@ -14,6 +14,7 @@ const links = [
   { href: "/admin/gallery", label: "Gallery", icon: Images },
   { href: "/admin/videos", label: "Videos", icon: Clapperboard },
   { href: "/admin/team", label: "Team", icon: Users },
+  { href: "/admin/roles", label: "Volunteer roles", icon: BriefcaseBusiness },
   { href: "/admin/submissions", label: "Submissions", icon: Inbox },
   { href: "/admin/sms-alerts", label: "SMS alerts list", icon: BellRing },
 ];

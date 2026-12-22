@@ -128,10 +128,17 @@ export default async function About() {
           )}
           <div className="mt-16 flex flex-col items-start gap-5 rounded-3xl bg-sun-soft p-8 md:flex-row md:items-center md:justify-between md:p-10">
             <div>
-              <h3 className="text-2xl font-bold">Want to join the team as a mentor?</h3>
-              <p className="mt-2 text-muted">We're always looking for people who want to share their skills.</p>
+              <h3 className="text-2xl font-bold">Want to join the team?</h3>
+              <p className="mt-2 text-muted">
+                See our open volunteer roles, or share your skills as a mentor on one of our courses.
+              </p>
             </div>
-            <ButtonLink href="/mentor">Become a mentor</ButtonLink>
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink href="/join">See open roles</ButtonLink>
+              <ButtonLink href="/mentor" variant="ghost">
+                Become a mentor
+              </ButtonLink>
+            </div>
           </div>
         </Container>
       </section>

@@ -8,7 +8,7 @@ import { supabaseConfigured } from "@/lib/supabase/env";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
-export type SubmissionType = "registration" | "mentor" | "contact" | "newsletter";
+export type SubmissionType = "registration" | "mentor" | "contact" | "newsletter" | "volunteer";
 
 // Saves each form entry to the admin dashboard (Supabase) and emails it to the
 // Ckode For Change inbox (FormSubmit) at the same time. It counts as sent if either works.
@@ -265,6 +265,110 @@ export function MentorForm() {
             How did you hear about us? <span className="font-normal text-muted">(optional)</span>
           </label>
           <input id="m-heard" name="heard_from" className={field} />
+        </div>
+      </fieldset>
+
+      {status === "error" && <ErrorNote />}
+      <SubmitButton status={status}>Submit application</SubmitButton>
+    </form>
+  );
+}
+
+export function VolunteerForm({ role }: { role: string }) {
+  const { status, onSubmit } = useSubmit("volunteer", `New volunteer application (${role}) — Ckode For Change website`);
+  if (status === "sent")
+    return (
+      <Success
+        title="Application received!"
+        body={`Thank you for applying to be our ${role}. The founders will read your application and get in touch by WhatsApp or email.`}
+      />
+    );
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-6">
+      <input type="hidden" name="role" value={role} />
+      <fieldset className="space-y-4">
+        <legend className="mb-3 font-display text-lg font-bold">About you</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="v-name" className={label}>Full name</label>
+            <input id="v-name" name="name" required autoComplete="name" className={field} />
+          </div>
+          <div>
+            <label htmlFor="v-email" className={label}>Email</label>
+            <input id="v-email" name="email" type="email" required autoComplete="email" className={field} />
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="v-phone" className={label}>Phone / WhatsApp</label>
+            <input id="v-phone" name="phone" type="tel" required autoComplete="tel" className={field} />
+          </div>
+          <div>
+            <label htmlFor="v-location" className={label}>City / town</label>
+            <input id="v-location" name="location" required className={field} />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="v-now" className={label}>What do you do now?</label>
+          <input
+            id="v-now"
+            name="current_role"
+            required
+            placeholder="e.g. Student at …, teacher, working at …, looking for work"
+            className={field}
+          />
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-4">
+        <legend className="mb-3 font-display text-lg font-bold">You and this role</legend>
+        <div>
+          <label htmlFor="v-why" className={label}>Why do you want this role?</label>
+          <textarea id="v-why" name="motivation" rows={4} required className={field} />
+        </div>
+        <div>
+          <label htmlFor="v-skills" className={label}>What experience or skills would you bring?</label>
+          <textarea
+            id="v-skills"
+            name="skills"
+            rows={3}
+            required
+            placeholder="Anything relevant: school clubs, church or community work, jobs, things you've made or organised"
+            className={field}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="v-time" className={label}>Time you can give</label>
+            <select id="v-time" name="availability" required defaultValue="" className={field}>
+              <option value="" disabled>Select…</option>
+              <option>1–2 hours a week</option>
+              <option>3–5 hours a week</option>
+              <option>More than 5 hours a week</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="v-start" className={label}>When could you start?</label>
+            <select id="v-start" name="start" required defaultValue="" className={field}>
+              <option value="" disabled>Select…</option>
+              <option>Right away</option>
+              <option>Within a month</option>
+              <option>In 1–3 months</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label htmlFor="v-links" className={label}>
+            LinkedIn, portfolio or work you&apos;re proud of <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input id="v-links" name="links" placeholder="https://" className={field} />
+        </div>
+        <div>
+          <label htmlFor="v-heard" className={label}>
+            How did you hear about us? <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input id="v-heard" name="heard_from" className={field} />
         </div>
       </fieldset>
 
