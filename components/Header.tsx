@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { nav } from "@/lib/site";
 import ThemeToggle from "./ThemeToggle";
+import Logo from "./Logo";
 
 export default function Header() {
   const pathname = usePathname();
@@ -20,11 +20,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-sand/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="CKODE FOR CHANGE home">
-          <Image src="/mark.png" alt="" width={20} height={32} className="h-8 w-auto" priority />
-          <span className="font-display text-lg font-bold tracking-tight text-link-strong">
-            CKODE<span className="font-medium text-muted"> for change</span>
-          </span>
+        <Link href="/" className="text-ink" aria-label="CKODE FOR CHANGE home">
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">

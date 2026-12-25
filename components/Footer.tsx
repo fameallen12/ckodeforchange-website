@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { nav, programs, site, socials } from "@/lib/site";
+import Logo from "./Logo";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-night text-white/80">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="relative overflow-hidden border-t border-line bg-night text-white/80">
+      <div aria-hidden="true" className="brand-pattern absolute inset-0 text-white opacity-[0.035]" />
+      <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <p className="font-display text-2xl font-bold text-white">{site.name}</p>
-          <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-white/65">
+          <Logo variant="stacked" tone="dark" className="text-white" />
+          <p className="sr-only">{site.name}</p>
+          <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">
             {site.tagline} Practical tech education for young people across Ghana.
           </p>
           <a href={`mailto:${site.email}`} className="mt-5 inline-block text-[15px] text-sun hover:underline">
@@ -45,7 +48,7 @@ export default function Footer() {
           ))}
         </FooterCol>
       </div>
-      <div className="border-t border-white/10">
+      <div className="relative border-t border-white/10">
         <p className="mx-auto max-w-6xl px-5 py-6 text-center text-sm text-white/50">
           © {site.name}. All rights reserved.
         </p>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { LogoMark } from "@/components/Logo";
 import LoginForm from "@/components/admin/LoginForm";
 import { supabaseConfigured } from "@/lib/supabase/env";
 
@@ -11,7 +11,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center px-5 py-16">
       <div className="w-full max-w-sm">
         <Link href="/" className="mx-auto flex w-fit items-center gap-2.5">
-          <Image src="/mark.png" alt="" width={20} height={32} className="h-9 w-auto" />
+          <LogoMark className="h-9 w-auto text-ink" />
           <span className="font-display text-xl font-bold text-link-strong">
             C4C <span className="font-medium text-muted">admin</span>
           </span>

@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { LogoMark } from "@/components/Logo";
 import { usePathname } from "next/navigation";
 import { BellRing, BriefcaseBusiness, Clapperboard, ExternalLink, FileText, GraduationCap, Images, Inbox, LayoutDashboard, LogOut, Users } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -36,7 +36,7 @@ export default function Sidebar({
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between px-5 py-4 md:py-6">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <Image src="/mark.png" alt="" width={20} height={32} className="h-8 w-auto" />
+            <LogoMark className="h-8 w-auto text-ink" />
             <span className="font-display text-lg font-bold text-link-strong">
               C4C <span className="font-medium text-muted">admin</span>
             </span>

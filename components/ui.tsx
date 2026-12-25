@@ -39,8 +39,9 @@ export function PageHero({
   intro?: string;
 }) {
   return (
-    <section className="border-b border-line">
-      <Container className="py-16 md:py-24">
+    <section className="relative overflow-hidden border-b border-line">
+      <div aria-hidden="true" className="brand-pattern-tr absolute right-0 top-0 hidden h-full w-2/3 md:block text-brand opacity-[0.11] dark:opacity-[0.16]" />
+      <Container className="relative py-16 md:py-24">
         <Eyebrow>{eyebrow}</Eyebrow>
         <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-[1.05] md:text-6xl">{title}</h1>
         {intro && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{intro}</p>}

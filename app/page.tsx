@@ -22,8 +22,10 @@ export default async function Home() {
   return (
     <>
       {/* ── 1. Hero: who we are in one line, then our videos ──────── */}
-      <section className="pt-16 md:pt-24">
-        <Container className="text-center">
+      <section className="relative overflow-hidden pt-16 md:pt-24">
+        <div aria-hidden="true" className="brand-pattern-tl absolute left-0 top-0 hidden h-[30rem] md:block w-[38%] text-brand opacity-[0.11] dark:opacity-[0.16]" />
+        <div aria-hidden="true" className="brand-pattern-tr absolute right-0 top-0 hidden h-[30rem] md:block w-[38%] text-brand opacity-[0.11] dark:opacity-[0.16]" />
+        <Container className="relative text-center">
           <Eyebrow>CKODE FOR CHANGE · Ghana</Eyebrow>
           <h1 className="mx-auto mt-5 max-w-4xl text-5xl font-bold leading-[1.02] md:text-7xl">
             Everybody must be <span className="mark">tech literate.</span>
@@ -188,8 +190,11 @@ export default async function Home() {
             ].map(({ icon: Icon, title, body, href, cta, featured }) => (
               <div
                 key={title}
-                className={`flex flex-col rounded-3xl p-8 ${featured ? "bg-brand text-white" : "border border-line bg-sand"}`}
+                className={`relative isolate flex flex-col overflow-hidden rounded-3xl p-8 ${featured ? "bg-brand text-white" : "border border-line bg-sand"}`}
               >
+                {featured && (
+                  <div aria-hidden="true" className="brand-pattern-tr absolute inset-0 -z-10 text-white opacity-[0.12]" />
+                )}
                 <span
                   className={`grid size-12 place-items-center rounded-2xl ${featured ? "bg-white/15 text-white" : "bg-brand-soft text-link"}`}
                 >
@@ -206,7 +211,8 @@ export default async function Home() {
             ))}
           </div>
 
-          <div className="mt-6 grid items-center gap-8 rounded-3xl bg-night px-7 py-8 text-white md:grid-cols-[1fr_1.2fr] md:px-10">
+          <div className="relative isolate mt-6 grid items-center gap-8 overflow-hidden rounded-3xl bg-night px-7 py-8 text-white md:grid-cols-[1fr_1.2fr] md:px-10">
+            <div aria-hidden="true" className="brand-pattern-tr absolute inset-0 -z-10 text-white opacity-[0.07]" />
             <div>
               <h3 className="text-2xl font-bold">Join the community</h3>
               <div className="mt-4 flex flex-wrap gap-2.5">

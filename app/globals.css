@@ -124,3 +124,34 @@ details[open] .faq-icon {
   from { opacity: 0; transform: scale(1.02); }
   to { opacity: 1; transform: none; }
 }
+
+/* Brand pattern: the chevrons from the logo system. Tinted with the text colour,
+   so set the colour and strength with classes, e.g. "text-brand opacity-10". */
+.brand-pattern,
+.brand-pattern-tl,
+.brand-pattern-tr {
+  pointer-events: none;
+  background-color: currentColor;
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-repeat: repeat, no-repeat;
+  -webkit-mask-size: 105px 216.5px, 100% 100%;
+  mask-size: 105px 216.5px, 100% 100%;
+}
+.brand-pattern {
+  -webkit-mask-image: url("/brand/pattern-tile.svg");
+  mask-image: url("/brand/pattern-tile.svg");
+}
+/* Fades away from one top corner */
+.brand-pattern-tl,
+.brand-pattern-tr {
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.brand-pattern-tl {
+  -webkit-mask-image: url("/brand/pattern-tile.svg"), radial-gradient(ellipse at top left, #000 0%, transparent 70%);
+  mask-image: url("/brand/pattern-tile.svg"), radial-gradient(ellipse at top left, #000 0%, transparent 70%);
+}
+.brand-pattern-tr {
+  -webkit-mask-image: url("/brand/pattern-tile.svg"), radial-gradient(ellipse at top right, #000 0%, transparent 70%);
+  mask-image: url("/brand/pattern-tile.svg"), radial-gradient(ellipse at top right, #000 0%, transparent 70%);
+}
